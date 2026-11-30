@@ -97,6 +97,11 @@ message Sb2 {
     bool sb2_mcb_for_air_dryer = 21;
     bool sb2_output_battery_charger = 22;
     bool sb2_control_circuit_locomotive = 23;
+    uint32 sb2_contactor_130_1 = 24;
+    uint32 sb2_contactor_211 = 25;
+    uint32 sb2_contactor_126_6 = 26;
+    uint32 sb2_contactor_126_7_2 = 27;
+    uint32 sb2_fire_detection_reset = 28;
 }
 
 message Hb2 {
@@ -179,4 +184,12 @@ message FaultStationIncomingMessage
     optional BlowerState machine_room_blower_1 = 15;
     optional BlowerState machine_room_blower_2 = 16;
     optional bool vcb_failure = 17;
+    optional bool sb2_contactor_130_1_closed = 18;
+    optional bool sb2_contactor_211_closed = 19;
+    optional bool sb2_contactor_126_6_closed = 20;
+    optional bool sb2_contactor_126_7_2_closed = 21;
+    optional bool fire_in_operation = 22;
+    optional bool fire_fault = 23;
+    optional bool fire_alarm_smoke_1 = 24;
+    optional bool fire_alarm_smoke_2 = 25;
 }

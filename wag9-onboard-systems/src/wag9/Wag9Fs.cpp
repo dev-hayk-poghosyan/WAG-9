@@ -85,6 +85,18 @@ void setFrameOf(QWidget* panel, const char* name, int frame)
     }
 }
 
+// Lamps of the SB2 fire detection unit; each has a fixed colour.
+void setLampOf(QWidget* panel, const char* name, bool on, const QString& onPicture)
+{
+    auto* lamp = panel ? panel->findChild<QLabel*>(QLatin1String(name)) : nullptr;
+    if (!lamp)
+    {
+        qWarning() << "Missing lamp" << name;
+        return;
+    }
+    lamp->setPixmap(QPixmap(on ? onPicture : QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Off.png")));
+}
+
 // true = ON / open. The ON frame comes from the arrow on each cock plate (↓ON, ↑ON, ←ON):
 // the handle points along the arrow when ON. Confirmed by the customer for PAN1, PAN2 and PANS.
 void fillPneumoCcb(proto::wag9::fs::PneumoCCB* ccb, QWidget* panel)
@@ -194,6 +206,11 @@ void fillSb2(proto::wag9::fs::Sb2* sb2, QWidget* panel)
     sb2->set_sb2_mcb_for_air_dryer(flagOf(panel, "sb2_mcb_for_air_dryer"));
     sb2->set_sb2_output_battery_charger(flagOf(panel, "sb2_output_battery_charger"));
     sb2->set_sb2_control_circuit_locomotive(flagOf(panel, "sb2_control_circuit_locomotive"));
+    sb2->set_sb2_contactor_130_1(pressesOf(panel, "sb2_contactor_130_1"));
+    sb2->set_sb2_contactor_211(pressesOf(panel, "sb2_contactor_211"));
+    sb2->set_sb2_contactor_126_6(pressesOf(panel, "sb2_contactor_126_6"));
+    sb2->set_sb2_contactor_126_7_2(pressesOf(panel, "sb2_contactor_126_7_2"));
+    sb2->set_sb2_fire_detection_reset(pressesOf(panel, "sb2_fire_detection_reset"));
 }
 
 void fillHb2(proto::wag9::fs::Hb2* hb2, QWidget* panel)
@@ -716,5 +733,45 @@ void Wag9Fs::handleIncomingPackageFromSim(const proto::wag9::fs::FaultStationInc
     if (msg.has_vcb_failure())
     {
         setVcbFailure(msg.vcb_failure());
+    }
+
+    QWidget* sb2 = m_popups.value(kSb2);
+
+    if (msg.has_sb2_contactor_130_1_closed())
+    {
+        setFrameOf(sb2, "sb2_contactor_130_1", msg.sb2_contactor_130_1_closed() ? 0 : 1);
+    }
+    if (msg.has_sb2_contactor_211_closed())
+    {
+        setFrameOf(sb2, "sb2_contactor_211", msg.sb2_contactor_211_closed() ? 0 : 1);
+    }
+    if (msg.has_sb2_contactor_126_6_closed())
+    {
+        setFrameOf(sb2, "sb2_contactor_126_6", msg.sb2_contactor_126_6_closed() ? 0 : 1);
+    }
+    if (msg.has_sb2_contactor_126_7_2_closed())
+    {
+        setFrameOf(sb2, "sb2_contactor_126_7_2", msg.sb2_contactor_126_7_2_closed() ? 0 : 1);
+    }
+
+    const QString green = QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Green_On.png");
+    const QString yellow = QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Yellow_On.png");
+    const QString red = QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Red_On.png");
+
+    if (msg.has_fire_in_operation())
+    {
+        setLampOf(sb2, "fire_in_operation", msg.fire_in_operation(), green);
+    }
+    if (msg.has_fire_fault())
+    {
+        setLampOf(sb2, "fire_fault", msg.fire_fault(), yellow);
+    }
+    if (msg.has_fire_alarm_smoke_1())
+    {
+        setLampOf(sb2, "fire_alarm_smoke_1", msg.fire_alarm_smoke_1(), red);
+    }
+    if (msg.has_fire_alarm_smoke_2())
+    {
+        setLampOf(sb2, "fire_alarm_smoke_2", msg.fire_alarm_smoke_2(), red);
     }
 }

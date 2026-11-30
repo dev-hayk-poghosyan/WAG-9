@@ -50,6 +50,15 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
         return;
     }
 
+    if (m_actuation == SwitchActuation::Momentary)
+    {
+        m_index = 1;
+        ++m_pressCount;
+        applyFrame();
+        event->accept();
+        return;
+    }
+
     if (m_actuation == SwitchActuation::PushIn)
     {
         if (m_index == 1)
@@ -88,6 +97,14 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
 
 void Wag9SpriteSwitch::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (event->button() == Qt::LeftButton && m_actuation == SwitchActuation::Momentary)
+    {
+        m_index = 0;
+        applyFrame();
+        event->accept();
+        return;
+    }
+
     if (event->button() != Qt::LeftButton || m_actuation != SwitchActuation::Lamp)
     {
         return;

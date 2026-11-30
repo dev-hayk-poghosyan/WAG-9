@@ -22,6 +22,18 @@ void addRow(QWidget* parent, const QString& sprite, int y, const QList<int>& xs,
     }
 }
 
+// A lamp driven by the simulator, dark until it says otherwise. center is the middle of the lamp.
+void addLamp(QWidget* parent, const QPoint& center, const QString& name)
+{
+    const QPixmap pix(QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Off.png"));
+    auto* lamp = new QLabel(parent);
+    lamp->setObjectName(name);
+    lamp->setPixmap(pix);
+    lamp->setFixedSize(pix.size());
+    lamp->move(center.x() - pix.width() / 2, center.y() - pix.height() / 2);
+    lamp->setAttribute(Qt::WA_TransparentForMouseEvents);
+}
+
 void buildSb1(QWidget* parent)
 {
     const QStringList twoWay = framesOf(QStringLiteral("cubicle"), QStringLiteral("SwitchBlack8"), 2);
@@ -151,6 +163,21 @@ void buildSb2(QWidget* parent)
 
     addSwitch(parent, breaker, 0, 101, 669, "sb2_output_battery_charger");
     addSwitch(parent, breaker, 0, 316, 669, "sb2_control_circuit_locomotive");
+
+    // Contactors: pushed in = closed, popped out = open; the simulator pops them out.
+    const QStringList contactorFrames = framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_White1"), 2);
+    addSwitch(parent, contactorFrames, 0, 252, 947, "sb2_contactor_130_1", SwitchActuation::PushIn);
+    addSwitch(parent, contactorFrames, 0, 406, 947, "sb2_contactor_211", SwitchActuation::PushIn);
+    addSwitch(parent, contactorFrames, 0, 560, 947, "sb2_contactor_126_6", SwitchActuation::PushIn);
+    addSwitch(parent, contactorFrames, 0, 713, 947, "sb2_contactor_126_7_2", SwitchActuation::PushIn);
+
+    // ITX 6340 fire detection unit: reset push button (TSD SS15) and four lamps from the simulator.
+    addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_Black01"), 2), 0, 709, 679,
+        "sb2_fire_detection_reset", SwitchActuation::Momentary);
+    addLamp(parent, {715, 727}, QStringLiteral("fire_in_operation"));
+    addLamp(parent, {715, 748}, QStringLiteral("fire_fault"));
+    addLamp(parent, {715, 769}, QStringLiteral("fire_alarm_smoke_1"));
+    addLamp(parent, {715, 790}, QStringLiteral("fire_alarm_smoke_2"));
 }
 
 }
