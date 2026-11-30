@@ -65,6 +65,9 @@ MESSAGES = {
         17: "sb2_central_electronics_3", 18: "sb2_memotel_speedometer", 19: "sb2_aux_contactor",
         20: "sb2_power_supply_air_dryer", 21: "sb2_mcb_for_air_dryer",
         22: "sb2_output_battery_charger", 23: "sb2_control_circuit_locomotive",
+        # 24..28 count presses: contactor buttons pushed in, fire detection reset.
+        24: "sb2_contactor_130_1", 25: "sb2_contactor_211", 26: "sb2_contactor_126_6",
+        27: "sb2_contactor_126_7_2", 28: "sb2_fire_detection_reset",
     },
     "Hb2": {
         1: "hb2_transformer_oil_pump", 2: "hb2_converter_oil_pump", 3: "hb2_main_compressor",
@@ -225,9 +228,10 @@ def describe(group, name, value):
         return CCB_PAN.get(value, str(value))
     if name in ("pass_goods", "gp"):
         return TRAIN_MODE.get(value, str(value))
-    if name in ("sb1_power_supply_cab_contactor", "sb1_auxiliary_contactor_vcb"):
+    if name in ("sb1_power_supply_cab_contactor", "sb1_auxiliary_contactor_vcb", "sb2_contactor_130_1",
+                "sb2_contactor_211", "sb2_contactor_126_6", "sb2_contactor_126_7_2"):
         return f"нажата {value} раз"
-    if name == "sb1_ocr":
+    if name in ("sb1_ocr", "sb2_fire_detection_reset"):
         return f"сброшено {value} раз"
     return "true" if value else "false"
 

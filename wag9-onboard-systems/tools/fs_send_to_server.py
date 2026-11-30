@@ -55,6 +55,14 @@ SB1_STATES = (
     (10, "power_supply_cab_contactor_closed", "SB1 POWER SUPPLY CAB CONTACTOR", "замкнут", True),
     (11, "auxiliary_contactor_vcb_closed", "SB1 AUXILIARY CONTACTOR VCB", "замкнут", True),
     (12, "ocr_tripped", "SB1 78 OCR", "сработало", True),
+    (18, "sb2_contactor_130_1_closed", "SB2 CONTACTOR 130.1", "замкнут", True),
+    (19, "sb2_contactor_211_closed", "SB2 CONTACTOR 211", "замкнут", True),
+    (20, "sb2_contactor_126_6_closed", "SB2 CONTACTOR 126.6", "замкнут", True),
+    (21, "sb2_contactor_126_7_2_closed", "SB2 CONTACTOR 126.7/2", "замкнут", True),
+    (22, "fire_in_operation", "FIRE: IN OPERATION (зелёная)", "горит", False),
+    (23, "fire_fault", "FIRE: FAULT (жёлтая)", "горит", False),
+    (24, "fire_alarm_smoke_1", "FIRE: ALARM SMOKE 1 (красная)", "горит", False),
+    (25, "fire_alarm_smoke_2", "FIRE: ALARM SMOKE 2 (красная)", "горит", False),
 )
 # Blowers: field number, key, caption. The value is BlowerState: index in BLOWER_STATES.
 BLOWERS = (
