@@ -145,6 +145,10 @@ place("ul_coc", "SwitchBlack2", {683, 136}, 2, 1);   // name, sprite, position, 
 
 **78 OCR** (реле максимального тока, `SwitchActuation::Reset`, кадры `OCR_01…05`) стоит справа в SB1. Кадр 1 (`OCR_01`) — норма, кадр 2 (`OCR_02`) — реле сработало, поднят красный флажок «Locked». При старте реле показано сработавшим. Клик по белой ручке справа (левая половина спрайта с флажком не кликается) сбрасывает реле: ручка делает оборот, флажок уходит вниз (кадры 3–5, по 100 мс), и в исходящем пакете растёт счётчик сбросов `sb1_ocr`. Состояние приходит от симулятора в поле `sb1_ocr_tripped`: если неисправность не устранена, после анимации флажок поднимется снова. Пока идёт анимация, пакеты не прерывают её.
 
+**SB2, внизу** — четыре контактора 130.1, 211, 126.6 и 126.7/2 (`sb2_contactor_*`, спрайт `BTN_White1`, `PushIn`). Работают как контакторы SB1: симулятор присылает `sb2_contactor_*_closed`, при `false` кнопка выскакивает, утопленная кнопка увеличивает счётчик в исходящем пакете. Настоящих названий у контакторов пока нет, имена по номерам на табличках.
+
+**SB2, ITX 6340 Fire Detection Unit.** Кнопка Reset (`sb2_fire_detection_reset`, спрайт `BTN_Black01`, `SwitchActuation::Momentary`) — кнопка без фиксации: пока нажата, показан кадр 2, отпустили — кадр 1; каждое нажатие увеличивает счётчик в исходящем пакете (TSD SS15: после пожара блок сбрасывают этой кнопкой). Четыре лампы — кадры ламп E-70, при старте погашены, цвет постоянный: In Operation — зелёная (`fire_in_operation`), Fault / Malfunction — жёлтая (`fire_fault`), Alarm Smoke Detector 1 и 2 — красные (`fire_alarm_smoke_1/2`). Calibration — подстроечный винт, не лампа.
+
 ## Пневмопанели
 
 **CCB** (`Wag9PneumoPanel`) — фон `pneumo/ccb/Background.png`, 17 органов, манометр. Координаты в `place` — левый верхний угол стартового кадра. Все кадры одного спрайта одного размера, поэтому смена стартового кадра орган не сдвигает.
@@ -267,6 +271,14 @@ message FaultStationIncomingMessage
     optional BlowerState machine_room_blower_1 = 15;
     optional BlowerState machine_room_blower_2 = 16;
     optional bool vcb_failure = 17;
+    optional bool sb2_contactor_130_1_closed = 18;
+    optional bool sb2_contactor_211_closed = 19;
+    optional bool sb2_contactor_126_6_closed = 20;
+    optional bool sb2_contactor_126_7_2_closed = 21;
+    optional bool fire_in_operation = 22;
+    optional bool fire_fault = 23;
+    optional bool fire_alarm_smoke_1 = 24;
+    optional bool fire_alarm_smoke_2 = 25;
 }
 ```
 
