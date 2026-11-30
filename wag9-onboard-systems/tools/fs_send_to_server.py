@@ -10,7 +10,10 @@
     python tools/fs_send_to_server.py --pantograph-1 up
     python tools/fs_send_to_server.py --sweep
 
-Без аргументов открывается окно. --sweep качает обе стрелки, зажигает
+Без аргументов открывается окно. В окне тестер ещё и отвечает на нажатия,
+как симулятор: читает исходящие пакеты станции, и когда растёт счётчик
+нажатий, ставит контактору «замкнут», снимает OCR «сработало», а Reset
+пожарного блока гасит Alarm Smoke 1 и 2. Галочкой внизу это выключается. --sweep качает обе стрелки, зажигает
 лампы по очереди и поднимает-опускает пантографы. Окно wag9_fs должно быть уже запущено. Приёмник
 fs_receive_from_server.py можно держать открытым одновременно: станция
 отвечает первому клиенту, а пакеты принимает от всех.
@@ -25,7 +28,7 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
-from fs_receive_from_server import ADDRESS, PeerTimeout, ZmtpClient
+from fs_receive_from_server import ADDRESS, PeerTimeout, ZmtpClient, unwrap
 
 PERIOD_S = 0.1
 MAX_PRESSURE = 10.0
@@ -73,6 +76,18 @@ BLOWERS = (
 )
 BLOWER_STATES = ("power_off", "working", "failure")
 VCB_FAILURE_FIELD = 17
+# What the simulator does when a press counter in the station's outgoing packet grows:
+# group, counter, then the SB1_STATES keys and the values to put there.
+REACTIONS = (
+    ("sb1", "sb1_power_supply_cab_contactor", (("power_supply_cab_contactor_closed", True),)),
+    ("sb1", "sb1_auxiliary_contactor_vcb", (("auxiliary_contactor_vcb_closed", True),)),
+    ("sb1", "sb1_ocr", (("ocr_tripped", False),)),
+    ("sb2", "sb2_contactor_130_1", (("sb2_contactor_130_1_closed", True),)),
+    ("sb2", "sb2_contactor_211", (("sb2_contactor_211_closed", True),)),
+    ("sb2", "sb2_contactor_126_6", (("sb2_contactor_126_6_closed", True),)),
+    ("sb2", "sb2_contactor_126_7_2", (("sb2_contactor_126_7_2_closed", True),)),
+    ("sb2", "sb2_fire_detection_reset", (("fire_alarm_smoke_1", False), ("fire_alarm_smoke_2", False))),
+)
 LAMP_STATES = ("off", "on")
 POSITIONS = ("down", "up")
 
@@ -138,8 +153,24 @@ def cycle_pantograph(started, offset):
     return (step + offset) % 2 == 1
 
 
-def run_sender(address, values, stop, on_status):
-    """values() -> словарь для build_packet на каждом такте."""
+def pressed_counters(previous, state):
+    """Счётчики нажатий из исходящего пакета станции, которые выросли с прошлого пакета.
+
+    previous и результат — словари (group, counter) -> число. Первый пакет только
+    запоминается: нажатия до запуска тестера не в счёт.
+    """
+    current = {}
+    for group, counter, _ in REACTIONS:
+        current[(group, counter)] = state.get(group, {}).get(counter, 0)
+    if previous is None:
+        return current, []
+    grown = [key for key, count in current.items() if count > previous.get(key, 0)]
+    return current, grown
+
+
+def run_sender(address, values, stop, on_status, on_outgoing=None):
+    """values() -> словарь для build_packet на каждом такте.
+    on_outgoing(state) получает каждый исходящий пакет станции, разобранный как в приёмнике."""
     client = ZmtpClient()
     try:
         client.connect(address, timeout=0.02)
@@ -154,12 +185,15 @@ def run_sender(address, values, stop, on_status):
             if now >= next_at:
                 client.send(build_packet(values()))
                 next_at = now + PERIOD_S
-            # Исходящие пакеты станции не нужны, но их надо вычитывать:
+            # Исходящие пакеты станции надо вычитывать в любом случае:
             # иначе не дойдут PING и забьётся буфер.
             try:
-                client.recv()
+                frame = client.recv()
             except PeerTimeout:
-                pass
+                continue
+            if on_outgoing is not None:
+                _, state = unwrap(frame)
+                on_outgoing(state)
     except (ConnectionError, OSError) as error:
         raise RuntimeError(f"связь со станцией потеряна: {error}") from error
     finally:
@@ -173,6 +207,7 @@ class SenderWindow:
         self._started = time.monotonic()
         self._lock = threading.Lock()
         self._current = {}
+        self._counters = None       # only the sender thread touches it
 
         self._root = tk.Tk()
         self._root.title("WAG-9 FS: в станцию")
@@ -276,7 +311,13 @@ class SenderWindow:
         ttk.Checkbutton(self._root,
                         text=f"поднимать и опускать пантографы раз в {PANTOGRAPH_PERIOD_S:g} с",
                         variable=self._toggle).grid(row=row, column=0, columnspan=4, padx=8,
-                                                    pady=(0, 8), sticky=tk.W)
+                                                    sticky=tk.W)
+        row += 1
+        self._simulate = tk.BooleanVar(value=True)
+        ttk.Checkbutton(self._root,
+                        text="отвечать на нажатия как симулятор (контакторы, OCR, Reset пожарного блока)",
+                        variable=self._simulate).grid(row=row, column=0, columnspan=4, padx=8,
+                                                      pady=(0, 8), sticky=tk.W)
 
         self._root.protocol("WM_DELETE_WINDOW", self._close)
         threading.Thread(target=self._send, name="fs-sender", daemon=True).start()
@@ -317,9 +358,23 @@ class SenderWindow:
         with self._lock:
             return dict(self._current)
 
+    def _on_outgoing(self, state):
+        """Поток передатчика: выросший счётчик нажатий -> правка галочек в окне."""
+        self._counters, grown = pressed_counters(self._counters, state)
+        if grown:
+            self._root.after(0, self._react, grown)
+
+    def _react(self, grown):
+        if not self._simulate.get():
+            return
+        for group, counter, changes in REACTIONS:
+            if (group, counter) in grown:
+                for key, value in changes:
+                    self._sb1[key][1].set(value)
+
     def _send(self):
         try:
-            run_sender(self._address, self._values, self._stop, self._set_status)
+            run_sender(self._address, self._values, self._stop, self._set_status, self._on_outgoing)
         except RuntimeError as error:
             self._set_status(str(error))
 

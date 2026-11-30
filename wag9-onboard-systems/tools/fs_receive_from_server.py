@@ -35,6 +35,7 @@ MESSAGES = {
     "PneumoE70": {
         4: "pan_sel_sw", 5: "emergency_cock", 6: "brake_pipe_cock", 7: "pan1", 8: "pan2", 9: "vcb", 10: "pantog",
         11: "brake_feed_pipe", 12: "dead_engine", 13: "sand_1", 14: "sand_2",
+        15: "isolating_handle",
     },
     "Sb1": {
         1: "sb1_failure_mode_operation", 2: "sb1_bogie_cut_out",
