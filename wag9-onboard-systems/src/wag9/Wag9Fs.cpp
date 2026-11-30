@@ -457,14 +457,18 @@ QWidget *Wag9Fs::getPneumoPanel() const
 
 void Wag9Fs::createPantographs()
 {
-    const QStringList pantograph1 = pantographFrames(QStringLiteral("left"));
-    const QStringList pantograph2 = pantographFrames(QStringLiteral("right"));
+    // The views are mirrored: the right view has CAB-2 on its left end, the left view has CAB-1 there.
+    // Pantograph 1 stands at the CAB-1 end, pantograph 2 at the CAB-2 end (TSD SS14: driving from
+    // cab 2 without pan 1 needs selector II; in AUTO the pantograph away from the active cab rises).
+    // The frames depend only on the end of the picture: "left" frames for the left end, "right" for the right.
+    const QStringList leftEnd = pantographFrames(QStringLiteral("left"));
+    const QStringList rightEnd = pantographFrames(QStringLiteral("right"));
 
-    m_pantograph1[0] = addPantographView(pantograph1, ui.pan_right_1);
-    m_pantograph1[1] = addPantographView(pantograph1, ui.pan_left_1);
+    m_pantograph1[0] = addPantographView(rightEnd, ui.pan_right_2);    // right view, CAB-1 end
+    m_pantograph1[1] = addPantographView(leftEnd, ui.pan_left_1);      // left view, CAB-1 end
 
-    m_pantograph2[0] = addPantographView(pantograph2, ui.pan_right_2);
-    m_pantograph2[1] = addPantographView(pantograph2, ui.pan_left_2);
+    m_pantograph2[0] = addPantographView(leftEnd, ui.pan_right_1);     // right view, CAB-2 end
+    m_pantograph2[1] = addPantographView(rightEnd, ui.pan_left_2);     // left view, CAB-2 end
 }
 
 KeySwitchButton* Wag9Fs::addPantographView(const QStringList& frames, QPushButton* clickArea)
