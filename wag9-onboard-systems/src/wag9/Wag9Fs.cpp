@@ -85,7 +85,6 @@ void setFrameOf(QWidget* panel, const char* name, int frame)
     }
 }
 
-// Lamps of the SB2 fire detection unit; each has a fixed colour.
 void setLampOf(QWidget* panel, const char* name, bool on, const QString& onPicture)
 {
     auto* lamp = panel ? panel->findChild<QLabel*>(QLatin1String(name)) : nullptr;
@@ -97,8 +96,6 @@ void setLampOf(QWidget* panel, const char* name, bool on, const QString& onPictu
     lamp->setPixmap(QPixmap(on ? onPicture : QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Off.png")));
 }
 
-// true = ON / open. The ON frame comes from the arrow on each cock plate (↓ON, ↑ON, ←ON):
-// the handle points along the arrow when ON. Confirmed by the customer for PAN1, PAN2 and PANS.
 void fillPneumoCcb(proto::wag9::fs::PneumoCCB* ccb, QWidget* panel)
 {
     ccb->set_ec_coc(isOnFrame(panel, "ec_coc", 1));             // ↓ON, frame 2 vertical
@@ -120,9 +117,7 @@ void fillPneumoCcb(proto::wag9::fs::PneumoCCB* ccb, QWidget* panel)
     ccb->set_gp(static_cast<proto::wag9::fs::TrainMode>(positionOf(panel, "gp")));                   // frame 1 G, frame 2 P
 }
 
-// true = ON / open. E-70 cocks: horizontal = open, vertical = closed, as on the OPEN/CLOSED
-// plates (customer for 74, 70, 47; photos of a real E-70 for PAN2; same cock type for the rest).
-// Cock 136 is the exception: horizontal = closed, turned down = open.
+
 void fillPneumoE70(proto::wag9::fs::PneumoE70* e70, QWidget* panel)
 {
     e70->set_pan_sel_sw(positionOf(panel, "pan_sel_sw"));
@@ -131,11 +126,12 @@ void fillPneumoE70(proto::wag9::fs::PneumoE70* e70, QWidget* panel)
     e70->set_pan1(isOnFrame(panel, "pan1", 0));
     e70->set_pan2(isOnFrame(panel, "pan2", 0));
     e70->set_vcb(isOnFrame(panel, "vcb", 0));
-    e70->set_pantog(isOnFrame(panel, "pantog", 0));                     // IG-38 key, horizontal on E-70 (TSD F0103P1)
-    e70->set_brake_feed_pipe(isOnFrame(panel, "brake_feed_pipe", 1));   // 136: turned down = open
-    e70->set_dead_engine(isOnFrame(panel, "dead_engine", 0));           // 47
+    e70->set_pantog(isOnFrame(panel, "pantog", 0));
+    e70->set_brake_feed_pipe(isOnFrame(panel, "brake_feed_pipe", 1));
+    e70->set_dead_engine(isOnFrame(panel, "dead_engine", 0));
     e70->set_sand_1(isOnFrame(panel, "sand_1", 0));
     e70->set_sand_2(isOnFrame(panel, "sand_2", 0));
+    e70->set_isolating_handle(isOnFrame(panel, "isolating_handle", 4));
 }
 
 void fillSb1(proto::wag9::fs::Sb1* sb1, QWidget* panel)
@@ -474,18 +470,14 @@ QWidget *Wag9Fs::getPneumoPanel() const
 
 void Wag9Fs::createPantographs()
 {
-    // The views are mirrored: the right view has CAB-2 on its left end, the left view has CAB-1 there.
-    // Pantograph 1 stands at the CAB-1 end, pantograph 2 at the CAB-2 end (TSD SS14: driving from
-    // cab 2 without pan 1 needs selector II; in AUTO the pantograph away from the active cab rises).
-    // The frames depend only on the end of the picture: "left" frames for the left end, "right" for the right.
     const QStringList leftEnd = pantographFrames(QStringLiteral("left"));
     const QStringList rightEnd = pantographFrames(QStringLiteral("right"));
 
-    m_pantograph1[0] = addPantographView(rightEnd, ui.pan_right_2);    // right view, CAB-1 end
-    m_pantograph1[1] = addPantographView(leftEnd, ui.pan_left_1);      // left view, CAB-1 end
+    m_pantograph1[0] = addPantographView(rightEnd, ui.pan_right_2);
+    m_pantograph1[1] = addPantographView(leftEnd, ui.pan_left_1);
 
-    m_pantograph2[0] = addPantographView(leftEnd, ui.pan_right_1);     // right view, CAB-2 end
-    m_pantograph2[1] = addPantographView(rightEnd, ui.pan_left_2);     // left view, CAB-2 end
+    m_pantograph2[0] = addPantographView(leftEnd, ui.pan_right_1);
+    m_pantograph2[1] = addPantographView(rightEnd, ui.pan_left_2);
 }
 
 KeySwitchButton* Wag9Fs::addPantographView(const QStringList& frames, QPushButton* clickArea)

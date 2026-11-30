@@ -15,8 +15,9 @@ enum class SwitchActuation
     Choose,
     Indicator,
     PushIn,
-    Reset,      // a tripped relay (frame 1) is reset by a click on its knob: frames 2.. are played, then frame 0
-    Momentary   // a push button without latch: frame 1 while held, frame 0 when released; each press is counted
+    Reset,
+    Momentary,
+    Lever
 };
 
 class Wag9SpriteSwitch : public QLabel
@@ -44,6 +45,7 @@ class Wag9SpriteSwitch : public QLabel
         void stepAnimation();
 
         int m_index = 0;
+        int m_target = 0;
         int m_pressCount = 0;
         bool m_on = false;
         QPoint m_center;

@@ -22,7 +22,6 @@ void addRow(QWidget* parent, const QString& sprite, int y, const QList<int>& xs,
     }
 }
 
-// A lamp driven by the simulator, dark until it says otherwise. center is the middle of the lamp.
 void addLamp(QWidget* parent, const QPoint& center, const QString& name)
 {
     const QPixmap pix(QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Off.png"));
@@ -74,7 +73,6 @@ void buildSb1(QWidget* parent)
     addSwitch(parent, relayFrames, 0, 365, 682, "sb1_auxiliary_contactor_vcb", SwitchActuation::PushIn);
     addSwitch(parent, relayFrames, 0, 520, 682, "sb1_relay_time_delay_vcb", SwitchActuation::Indicator);
 
-    // 78 OCR: starts tripped (red "Locked" flag), a click on the knob resets it.
     addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("OCR"), 5), 1, 758, 420,
         "sb1_ocr", SwitchActuation::Reset);
 }
@@ -164,15 +162,14 @@ void buildSb2(QWidget* parent)
     addSwitch(parent, breaker, 0, 101, 669, "sb2_output_battery_charger");
     addSwitch(parent, breaker, 0, 316, 669, "sb2_control_circuit_locomotive");
 
-    // Contactors: pushed in = closed, popped out = open; the simulator pops them out.
     const QStringList contactorFrames = framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_White1"), 2);
     addSwitch(parent, contactorFrames, 0, 252, 947, "sb2_contactor_130_1", SwitchActuation::PushIn);
     addSwitch(parent, contactorFrames, 0, 406, 947, "sb2_contactor_211", SwitchActuation::PushIn);
     addSwitch(parent, contactorFrames, 0, 560, 947, "sb2_contactor_126_6", SwitchActuation::PushIn);
     addSwitch(parent, contactorFrames, 0, 713, 947, "sb2_contactor_126_7_2", SwitchActuation::PushIn);
 
-    // ITX 6340 fire detection unit: reset push button (TSD SS15) and four lamps from the simulator.
-    addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_Black01"), 2), 0, 709, 679,
+
+    addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_Black01"), 2), 0, 703, 675,
         "sb2_fire_detection_reset", SwitchActuation::Momentary);
     addLamp(parent, {715, 727}, QStringLiteral("fire_in_operation"));
     addLamp(parent, {715, 748}, QStringLiteral("fire_fault"));

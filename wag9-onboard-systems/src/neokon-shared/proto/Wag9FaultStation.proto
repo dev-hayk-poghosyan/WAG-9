@@ -152,6 +152,7 @@ message PneumoE70 {
     bool dead_engine = 12;
     bool sand_1 = 13;
     bool sand_2 = 14;
+    bool isolating_handle = 15;
 }
 
 message FaultStationOutgoingMessage {

@@ -17,6 +17,8 @@ const QString kLedOff = QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Off.png");
 const QString kLedRed = QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Red_On.png");
 const QString kLedGreen = QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Green_On.png");
 
+constexpr int kDesignWidth = 1000;
+
 }
 
 Wag9PneumoE70Panel::Wag9PneumoE70Panel(QWidget* parent)
@@ -46,7 +48,7 @@ Wag9PneumoE70Panel::Wag9PneumoE70Panel(QWidget* parent)
     picture->setPixmap(fitted);
     picture->setFixedSize(fitted.size());
 
-    const qreal scale = qreal(viewWidth) / picturePix.width();
+    const qreal scale = qreal(viewWidth) / kDesignWidth;
     m_picture = picture;
     m_scale = scale;
 
@@ -69,6 +71,9 @@ Wag9PneumoE70Panel::Wag9PneumoE70Panel(QWidget* parent)
     place("brake_feed_pipe", QStringLiteral("SwitchBlack12"), {881, 1548}, 2, 1, QPoint(124, 24));
     place("sand_1", QStringLiteral("SwitchRed2"), {125, 1860});
     place("sand_2", QStringLiteral("SwitchRed2"), {280, 1860});
+
+    place("isolating_handle", QStringLiteral("IsolatingHandle"), {33, 1498}, 5, 0, std::nullopt,
+        SwitchActuation::Lever);
 
     const QPixmap needlePix(QStringLiteral(":/Wag9/fs/pneumo/e70/ArrowBlack1.png"));
     const QPixmap needleFitted = needlePix.scaled(
@@ -101,7 +106,7 @@ void Wag9PneumoE70Panel::setLed(const QString &name, bool on)
 }
 
 void Wag9PneumoE70Panel::place(const char* name, const QString& sprite, const QPoint& pivot,
-    int frameCount, int initial, std::optional<QPoint> hinge)
+    int frameCount, int initial, std::optional<QPoint> hinge, SwitchActuation actuation)
 {
     const QStringList frames = framesOf(QStringLiteral("pneumo/e70"), sprite, frameCount);
     const QPixmap sample(frames.at(0));
@@ -109,7 +114,7 @@ void Wag9PneumoE70Panel::place(const char* name, const QString& sprite, const QP
     const QPointF offset = hinge ? QPointF(*hinge) - middle : QPointF();
     const QPoint center = ((QPointF(pivot) - offset) * m_scale).toPoint();
 
-    auto* sw = new Wag9SpriteSwitch(frames, initial, center, m_picture, SwitchActuation::Cycle, m_scale);
+    auto* sw = new Wag9SpriteSwitch(frames, initial, center, m_picture, actuation, m_scale);
     sw->setObjectName(QString::fromLatin1(name));
 }
 

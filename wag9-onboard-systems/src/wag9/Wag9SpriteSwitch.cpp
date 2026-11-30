@@ -6,6 +6,7 @@ Wag9SpriteSwitch::Wag9SpriteSwitch(const QStringList& frames, int initial, const
     QWidget* parent, SwitchActuation actuation, qreal scale)
     : QLabel(parent)
     , m_index(initial)
+    , m_target(initial)
     , m_center(center)
     , m_actuation(actuation)
 {
@@ -37,13 +38,23 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
 
     if (m_actuation == SwitchActuation::Reset)
     {
-        // The knob is the right half of the sprite; the flag on the left is not clickable.
         const bool onKnob = event->pos().x() >= width() / 2;
         if (onKnob && m_index == 1 && !m_animation.isActive())
         {
             ++m_pressCount;
             m_index = 2;
             applyFrame();
+            m_animation.start();
+        }
+        event->accept();
+        return;
+    }
+
+    if (m_actuation == SwitchActuation::Lever)
+    {
+        if (!m_animation.isActive())
+        {
+            m_target = m_index == 0 ? m_frames.size() - 1 : 0;
             m_animation.start();
         }
         event->accept();
@@ -121,7 +132,12 @@ void Wag9SpriteSwitch::mouseReleaseEvent(QMouseEvent* event)
 
 int Wag9SpriteSwitch::position() const
 {
-    return m_actuation == SwitchActuation::Lamp ? static_cast<int>(m_on) : m_index;
+    if (m_actuation == SwitchActuation::Lamp)
+    {
+        return static_cast<int>(m_on);
+    }
+
+    return m_actuation == SwitchActuation::Lever ? m_target : m_index;
 }
 
 void Wag9SpriteSwitch::setChoices(const QVector<QPair<QString, int>>& choices)
@@ -131,7 +147,6 @@ void Wag9SpriteSwitch::setChoices(const QVector<QPair<QString, int>>& choices)
 
 void Wag9SpriteSwitch::setPosition(int frame)
 {
-    // A packet from the simulator must not cut the reset animation short.
     if (m_animation.isActive())
     {
         return;
@@ -140,6 +155,7 @@ void Wag9SpriteSwitch::setPosition(int frame)
     if (frame != m_index && frame >= 0 && frame < m_frames.size())
     {
         m_index = frame;
+        m_target = frame;
         applyFrame();
     }
 }
@@ -149,9 +165,19 @@ int Wag9SpriteSwitch::pressCount() const
     return m_pressCount;
 }
 
-// Plays the reset frames 2.. and stops on frame 0 (normal).
 void Wag9SpriteSwitch::stepAnimation()
 {
+    if (m_actuation == SwitchActuation::Lever)
+    {
+        m_index += m_index < m_target ? 1 : -1;
+        if (m_index == m_target)
+        {
+            m_animation.stop();
+        }
+        applyFrame();
+        return;
+    }
+
     m_index = m_index + 1 < m_frames.size() ? m_index + 1 : 0;
     if (m_index == 0)
     {
