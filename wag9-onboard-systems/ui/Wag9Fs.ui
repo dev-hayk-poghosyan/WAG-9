@@ -35,7 +35,7 @@
  background: white;
  border: 2px solid #1c8fd4;
  border-radius: 4px;
- font: bold 14px &quot;Barlow Semi Condensed&quot;;
+ font: bold 24px &quot;Barlow Semi Condensed&quot;;
 }
 #hintsButton:checked {
  color: white;
@@ -46,7 +46,7 @@
  background: white;
  border: 2px solid #1c8fd4;
  border-radius: 4px;
- font: bold 14px "Barlow Semi Condensed";
+ font: bold 24px "Barlow Semi Condensed";
 }
 #pneumoCcb:checked, #pneumoE70:checked {
  color: white;
