@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/Wag9">
+        <file>fonts/BarlowSemiCondensed-Bold.ttf</file>
         <file>fs/WAG9_FS_Background_CCB.png</file>
         <file>fs/WAG9_FS_Background_E70.png</file>
         <file>fs/hints/PT.png</file>
