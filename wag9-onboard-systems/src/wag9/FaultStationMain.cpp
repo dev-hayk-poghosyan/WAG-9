@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFontDatabase>
 #include <QMessageBox>
 
 int main(int argc, char *argv[])
@@ -47,6 +48,14 @@ int main(int argc, char *argv[])
 
         return 1;
     }
+
+    // Font of the HINTS and brake system buttons, see the stylesheet in Wag9Fs.ui.
+    const QString fontFile = QStringLiteral(":/Wag9/fonts/BarlowSemiCondensed-Bold.ttf");
+    if (QFontDatabase::addApplicationFont(fontFile) == -1)
+    {
+        qWarning() << "Failed to load font" << fontFile;
+    }
+
     Wag9Fs fs{};
     fs.init(staticConfig);
     fs.show();
