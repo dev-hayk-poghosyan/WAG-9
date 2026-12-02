@@ -117,22 +117,27 @@ def encode_bool(number, value):
 
 
 def build_packet(state):
-    """state: ключ из GAUGES/LEDS/PANTOGRAPHS -> значение. None или нет ключа — поле не шлём."""
-    incoming = b""
+    """state: ключ из GAUGES/LEDS/PANTOGRAPHS -> значение. None или нет ключа — поле не шлём.
+
+    Поля идут по возрастанию номера, как их пишет C++ у симулятора: тогда байты
+    полного пакета стоят на тех же местах, что в карте из USER_DOC.md.
+    """
+    fields = {}
     for number, key, _ in GAUGES:
         if state.get(key) is not None:
-            incoming += encode_double(number, state[key])
+            fields[number] = encode_double(number, state[key])
     for number, key, _ in LEDS + PANTOGRAPHS:
         if state.get(key) is not None:
-            incoming += encode_bool(number, state[key])
+            fields[number] = encode_bool(number, state[key])
     for number, key, _, _, _ in SB1_STATES:
         if state.get(key) is not None:
-            incoming += encode_bool(number, state[key])
+            fields[number] = encode_bool(number, state[key])
     for number, key, _ in BLOWERS:
         if state.get(key) is not None:
-            incoming += encode_bool(number, state[key])     # enum and bool are both varints
+            fields[number] = encode_bool(number, state[key])     # enum and bool are both varints
     if state.get("vcb_failure") is not None:
-        incoming += encode_bool(VCB_FAILURE_FIELD, state["vcb_failure"])
+        fields[VCB_FAILURE_FIELD] = encode_bool(VCB_FAILURE_FIELD, state["vcb_failure"])
+    incoming = b"".join(fields[number] for number in sorted(fields))
     return encode_bytes(1, b"WAG9") + encode_bytes(2, incoming)
 
 
