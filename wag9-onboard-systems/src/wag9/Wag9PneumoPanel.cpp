@@ -21,28 +21,28 @@ Wag9PneumoPanel::Wag9PneumoPanel(QWidget* parent)
         QPoint(826, 294), kPantoGaugeMax, kPantoGaugeSweep, this);
 
     // Normal condition: all cocks ON (customer, 2026-11-26). DEAD ENGINE stays closed on a working loco.
-    place("ec_coc", "SwitchBlack2", {47, 82}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
-    place("tc2_coc", "SwitchBlack2", {47, 147}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
-    place("tc1_coc", "SwitchBlack2", {47, 211}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
+    place("ec_coc", "SwitchBlack2", {47, 82}, 2, 1)->setSounds({kSoundKeyTurn});
+    place("tc2_coc", "SwitchBlack2", {47, 147}, 2, 1)->setSounds({kSoundKeyTurn});
+    place("tc1_coc", "SwitchBlack2", {47, 211}, 2, 1)->setSounds({kSoundKeyTurn});
 
-    place("sifa_coc", "SwitchRed1", {383, 126}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
-    place("fp_coc", "SwitchYellow1", {364, 236}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
+    place("sifa_coc", "SwitchRed1", {383, 126}, 2, 1)->setSounds({kSoundKeyTurn});
+    place("fp_coc", "SwitchYellow1", {364, 236}, 2, 1)->setSounds({kSoundKeyTurn});
 
-    place("sand1_coc", "SwitchBlack3", {551, 133}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
-    place("sand2_coc", "SwitchBlack3", {617, 133}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
+    place("sand1_coc", "SwitchBlack3", {551, 133}, 2, 1)->setSounds({kSoundKeyTurn});
+    place("sand2_coc", "SwitchBlack3", {617, 133}, 2, 1)->setSounds({kSoundKeyTurn});
 
-    place("ul_coc", "SwitchBlack2", {683, 136})->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("cb_coc", "SwitchBlack2", {745, 136})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("ul_coc", "SwitchBlack2", {683, 136})->setSounds({kSoundKeyTurn});
+    place("cb_coc", "SwitchBlack2", {745, 136})->setSounds({kSoundKeyTurn});
 
     place("pans_coc", "SwitchKey", {818, 149}, 2, 1)->setSounds({kSoundKeyTurn});
-    place("pan1_coc", "SwitchBlack2", {869, 136})->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("pan2_coc", "SwitchBlack2", {931, 136})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("pan1_coc", "SwitchBlack2", {869, 136})->setSounds({kSoundKeyTurn});
+    place("pan2_coc", "SwitchBlack2", {931, 136})->setSounds({kSoundKeyTurn});
 
     place("pan_sel_sw", "SwitchBlack1", {860, 82}, 3, 2)->setSounds({kSoundRotary});   // AUTO
 
     place("pass_goods", "SwitchBlack4", {241, 612})->setSounds({kSoundRotary});
-    place("per_coc", "SwitchRed1", {681, 677}, 2, 1)->setSounds({kSoundCockClose, kSoundCockOpen});
-    place("dead_engine", "SwitchYellow2", {831, 696})->setSounds({kSoundCockClose, kSoundCockOpen});
+    place("per_coc", "SwitchRed1", {681, 677}, 2, 1)->setSounds({kSoundKeyTurn});
+    place("dead_engine", "SwitchYellow2", {831, 696})->setSounds({kSoundKeyTurn});
     place("gp", "SwitchYellow3", {204, 878})->setSounds({kSoundRotary});
 }
 

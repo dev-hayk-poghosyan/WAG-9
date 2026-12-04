@@ -58,18 +58,18 @@ Wag9PneumoE70Panel::Wag9PneumoE70Panel(QWidget* parent)
 
     place("pan_sel_sw", QStringLiteral("SwitchBlack10"), {85, 390}, 3)->setSounds({kSoundRotary});
 
-    place("emergency_cock", QStringLiteral("SwitchBlack11"), {670, 757}, 2, 0, QPoint(176, 80))->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("brake_pipe_cock", QStringLiteral("SwitchBlack11"), {904, 757}, 2, 0, QPoint(176, 80))->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("pan2", QStringLiteral("SwitchRed2"), {699, 996})->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("pan1", QStringLiteral("SwitchRed2"), {934, 997})->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("vcb", QStringLiteral("SwitchRed2"), {934, 1093})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("emergency_cock", QStringLiteral("SwitchBlack11"), {670, 757}, 2, 0, QPoint(176, 80))->setSounds({kSoundKeyTurn});
+    place("brake_pipe_cock", QStringLiteral("SwitchBlack11"), {904, 757}, 2, 0, QPoint(176, 80))->setSounds({kSoundKeyTurn});
+    place("pan2", QStringLiteral("SwitchRed2"), {699, 996})->setSounds({kSoundKeyTurn});
+    place("pan1", QStringLiteral("SwitchRed2"), {934, 997})->setSounds({kSoundKeyTurn});
+    place("vcb", QStringLiteral("SwitchRed2"), {934, 1093})->setSounds({kSoundKeyTurn});
 
     place("pantog", QStringLiteral("SwitchKey"), {801, 1090})->setSounds({kSoundKeyTurn});
-    place("dead_engine", QStringLiteral("SwitchRed2"), {372, 1658}, 2, 1)->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("dead_engine", QStringLiteral("SwitchRed2"), {372, 1658}, 2, 1)->setSounds({kSoundKeyTurn});
 
-    place("brake_feed_pipe", QStringLiteral("SwitchBlack12"), {881, 1548}, 2, 1, QPoint(124, 24))->setSounds({kSoundCockClose, kSoundCockOpen});
-    place("sand_1", QStringLiteral("SwitchRed2"), {125, 1860})->setSounds({kSoundCockOpen, kSoundCockClose});
-    place("sand_2", QStringLiteral("SwitchRed2"), {280, 1860})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("brake_feed_pipe", QStringLiteral("SwitchBlack12"), {881, 1548}, 2, 1, QPoint(124, 24))->setSounds({kSoundKeyTurn});
+    place("sand_1", QStringLiteral("SwitchRed2"), {125, 1860})->setSounds({kSoundKeyTurn});
+    place("sand_2", QStringLiteral("SwitchRed2"), {280, 1860})->setSounds({kSoundKeyTurn});
 
     place("isolating_handle", QStringLiteral("IsolatingHandle"), {33, 1498}, 5, 0, std::nullopt,
         SwitchActuation::Lever)->setSounds({kSoundHandlePush, kSoundHandlePull});
