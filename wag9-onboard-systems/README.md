@@ -132,6 +132,22 @@ place("ul_coc", "SwitchBlack2", {683, 136}, 2, 1);   // name, sprite, position, 
 
 `framesOf(folder, sprite, frameCount)` собирает список кадров из `:/Wag9/fs/<folder>/`.
 
+## Звуки
+
+Своих звуков у WAG-9 нет, они взяты из прошлых ФС и лежат в `res/fs/sounds/`. Играет их `QSound::play` (Qt5::Multimedia, плагин `audio/qtaudio_windows.dll` рядом с exe).
+
+| Орган | Звук | Откуда |
+| --- | --- | --- |
+| Автоматы шкафов | `Breaker.wav` | Class80 `hitachi/sounds/switch.wav` |
+| Переключатели 152, 154, 160, 237, SIMULATION, PAN-SEL-SW, PASS/GOODS, G/P | `Rotary.wav` | Class158 `22/Rotary_switch.wav` |
+| Краны CCB и E-70 | `CockOpen.wav` / `CockClose.wav` | Class158 `1/cock_open.wav`, `cock_close.wav` |
+| Ключи PANS COC, PANTOG | `KeyTurn.wav` | Class158 `20/key_turn.wav` |
+| Кнопка CONFIGURATION, контакторы, Reset пожарного блока | `ButtonPress.wav`, при отпускании `ButtonRelease.wav` | Class158 `10/` |
+| 78 OCR | `Microswitch.wav` | Class158 `21/microswitch.wav` |
+| ISOLATING HANDLE | `HandlePull.wav` вверх, `HandlePush.wav` вниз | Class158 `3/` |
+
+`setSounds(list)` задаёт звук клика, который ставит орган на кадр N: `list[N]`, а если список короче, то последний. Одного звука хватает на все кадры. Кранам передаётся пара по их кадру ON, например `{kSoundCockClose, kSoundCockOpen}`, если ON — второй кадр. `setReleaseSound` — звук отпускания кнопки. Звук играет только от клика: положения, пришедшие от симулятора через `setPosition`, звука не дают, иначе пакеты раз в 100 мс трещали бы. Брались только 16-битные WAV: 32-битные `QSound` может не проиграть.
+
 ## Шкафы
 
 `Wag9CubiclePanel(zone)` берёт фон `cubicle/<zone>_Background.png` и кладёт органы своего шкафа. Ряды одинаковых автоматов задаются функцией `addRow`: спрайт, общая `y`, список `x` и список имён.
