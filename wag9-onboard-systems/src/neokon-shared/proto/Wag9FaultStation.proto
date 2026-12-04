@@ -255,4 +255,12 @@ message FaultStationIncomingMessage
     optional bool hb2_m_c_room_blower = 77;
     optional bool hb2_scavenge_blower_mr = 78;
     optional bool hb2_circuit_breaker_for_cab_ac = 79;
+
+    // SB1 selectors and switches, the same values as in the outgoing Sb1.
+    optional Selector152 sb1_failure_mode_operation = 80;
+    optional Selector154 sb1_bogie_cut_out = 81;
+    optional Selector160 sb1_configuration_switch = 82;
+    optional Selector237 sb1_vigilance_device_cut_off = 83;
+    optional bool sb1_simulation = 84;
+    optional bool sb1_configuration_button = 85;
 }
