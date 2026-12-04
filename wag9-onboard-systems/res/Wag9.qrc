@@ -1,6 +1,16 @@
 <RCC>
     <qresource prefix="/Wag9">
         <file>fonts/BarlowSemiCondensed-Bold.ttf</file>
+        <file>fs/sounds/Breaker.wav</file>
+        <file>fs/sounds/Rotary.wav</file>
+        <file>fs/sounds/CockOpen.wav</file>
+        <file>fs/sounds/CockClose.wav</file>
+        <file>fs/sounds/KeyTurn.wav</file>
+        <file>fs/sounds/ButtonPress.wav</file>
+        <file>fs/sounds/ButtonRelease.wav</file>
+        <file>fs/sounds/Microswitch.wav</file>
+        <file>fs/sounds/HandlePull.wav</file>
+        <file>fs/sounds/HandlePush.wav</file>
         <file>fs/WAG9_FS_Background_CCB.png</file>
         <file>fs/WAG9_FS_Background_E70.png</file>
         <file>fs/hints/PT.png</file>
@@ -36,7 +46,6 @@
         <file>fs/pneumo/e70/LED_Red_On.png</file>
         <file>fs/pneumo/e70/LED_Yellow_On.png</file>
         <file>fs/pneumo/e70/LED_Green_On.png</file>
-        <file>fs/pneumo/e70/LED_White_On.png</file>
         <file>fs/pneumo/e70/SwitchBlack10_01.png</file>
         <file>fs/pneumo/e70/SwitchBlack10_02.png</file>
         <file>fs/pneumo/e70/SwitchBlack10_03.png</file>
