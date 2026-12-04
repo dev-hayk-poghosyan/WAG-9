@@ -20,6 +20,18 @@ enum class SwitchActuation
     Lever
 };
 
+// Click sounds, taken from the Class80 and Class158 fault stations.
+inline const QString kSoundBreaker = QStringLiteral(":/Wag9/fs/sounds/Breaker.wav");
+inline const QString kSoundRotary = QStringLiteral(":/Wag9/fs/sounds/Rotary.wav");
+inline const QString kSoundCockOpen = QStringLiteral(":/Wag9/fs/sounds/CockOpen.wav");
+inline const QString kSoundCockClose = QStringLiteral(":/Wag9/fs/sounds/CockClose.wav");
+inline const QString kSoundKeyTurn = QStringLiteral(":/Wag9/fs/sounds/KeyTurn.wav");
+inline const QString kSoundButtonPress = QStringLiteral(":/Wag9/fs/sounds/ButtonPress.wav");
+inline const QString kSoundButtonRelease = QStringLiteral(":/Wag9/fs/sounds/ButtonRelease.wav");
+inline const QString kSoundMicroswitch = QStringLiteral(":/Wag9/fs/sounds/Microswitch.wav");
+inline const QString kSoundHandlePull = QStringLiteral(":/Wag9/fs/sounds/HandlePull.wav");
+inline const QString kSoundHandlePush = QStringLiteral(":/Wag9/fs/sounds/HandlePush.wav");
+
 class Wag9SpriteSwitch : public QLabel
 {
     Q_OBJECT
@@ -36,6 +48,11 @@ class Wag9SpriteSwitch : public QLabel
         void setPosition(int frame);
         void setChoices(const QVector<QPair<QString, int>>& choices);
 
+        // Sound of a click that brings the control to frame N: sounds[N], or the last one
+        // when the list is shorter. One sound fits every frame; {close, open} fits a cock.
+        void setSounds(const QStringList& sounds);
+        void setReleaseSound(const QString& sound);
+
     protected:
         void mousePressEvent(QMouseEvent* event) override;
         void mouseReleaseEvent(QMouseEvent* event) override;
@@ -43,6 +60,7 @@ class Wag9SpriteSwitch : public QLabel
     private:
         void applyFrame();
         void stepAnimation();
+        void playSound(int frame) const;
 
         int m_index = 0;
         int m_target = 0;
@@ -52,6 +70,8 @@ class Wag9SpriteSwitch : public QLabel
         QVector<QPixmap> m_frames;
         SwitchActuation m_actuation = SwitchActuation::Cycle;
         QVector<QPair<QString, int>> m_choices;
+        QStringList m_sounds;
+        QString m_releaseSound;
         QTimer m_animation;
 };
 

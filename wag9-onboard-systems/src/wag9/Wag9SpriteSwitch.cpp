@@ -1,6 +1,7 @@
 #include "Wag9SpriteSwitch.h"
 
 #include <QMenu>
+#include <QSound>
 
 Wag9SpriteSwitch::Wag9SpriteSwitch(const QStringList& frames, int initial, const QPoint& center,
     QWidget* parent, SwitchActuation actuation, qreal scale)
@@ -44,6 +45,7 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
             ++m_pressCount;
             m_index = 2;
             applyFrame();
+            playSound(m_index);
             m_animation.start();
         }
         event->accept();
@@ -55,6 +57,7 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
         if (!m_animation.isActive())
         {
             m_target = m_index == 0 ? m_frames.size() - 1 : 0;
+            playSound(m_target);
             m_animation.start();
         }
         event->accept();
@@ -66,6 +69,7 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
         m_index = 1;
         ++m_pressCount;
         applyFrame();
+        playSound(m_index);
         event->accept();
         return;
     }
@@ -76,12 +80,14 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
         {
             m_index = 0;
             ++m_pressCount;
+            playSound(m_index);
         }
     }
 
     else if (m_actuation == SwitchActuation::Lamp)
     {
         m_index = m_on ? 2 : 1;
+        playSound(m_index);
     }
 
     else if (m_actuation == SwitchActuation::Choose)
@@ -91,7 +97,7 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
         for (const auto& choice : m_choices)
         {
             const int frame = choice.second;
-            menu.addAction(choice.first, this, [this, frame] { m_index = frame; });
+            menu.addAction(choice.first, this, [this, frame] { m_index = frame; playSound(frame); });
         }
 
         menu.exec(event->globalPos());
@@ -100,6 +106,7 @@ void Wag9SpriteSwitch::mousePressEvent(QMouseEvent* event)
     else
     {
         m_index = (m_index + 1) % m_frames.size();
+        playSound(m_index);
     }
 
     applyFrame();
@@ -112,6 +119,10 @@ void Wag9SpriteSwitch::mouseReleaseEvent(QMouseEvent* event)
     {
         m_index = 0;
         applyFrame();
+        if (!m_releaseSound.isEmpty())
+        {
+            QSound::play(m_releaseSound);
+        }
         event->accept();
         return;
     }
@@ -127,6 +138,10 @@ void Wag9SpriteSwitch::mouseReleaseEvent(QMouseEvent* event)
     }
     m_index = m_on ? 3 : 0;
     applyFrame();
+    if (!m_releaseSound.isEmpty())
+    {
+        QSound::play(m_releaseSound);
+    }
     event->accept();
 }
 
@@ -143,6 +158,27 @@ int Wag9SpriteSwitch::position() const
 void Wag9SpriteSwitch::setChoices(const QVector<QPair<QString, int>>& choices)
 {
     m_choices = choices;
+}
+
+void Wag9SpriteSwitch::setSounds(const QStringList& sounds)
+{
+    m_sounds = sounds;
+}
+
+void Wag9SpriteSwitch::setReleaseSound(const QString& sound)
+{
+    m_releaseSound = sound;
+}
+
+// Only clicks of the trainee make a sound: positions from the simulator come in silently.
+void Wag9SpriteSwitch::playSound(int frame) const
+{
+    if (m_sounds.isEmpty())
+    {
+        return;
+    }
+
+    QSound::play(m_sounds.at(qMin(frame, m_sounds.size() - 1)));
 }
 
 void Wag9SpriteSwitch::setPosition(int frame)

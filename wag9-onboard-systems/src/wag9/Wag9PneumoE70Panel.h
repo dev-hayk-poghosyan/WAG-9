@@ -21,7 +21,7 @@ class Wag9PneumoE70Panel : public QWidget
     private:
         void placeLed(const char* name, const QPoint& pos);
 
-        void place(const char* name, const QString& sprite, const QPoint& pivot,
+        Wag9SpriteSwitch* place(const char* name, const QString& sprite, const QPoint& pivot,
                 int frameCount = 2, int initial = 0, std::optional<QPoint> hinge = std::nullopt,
                 SwitchActuation actuation = SwitchActuation::Cycle);
 

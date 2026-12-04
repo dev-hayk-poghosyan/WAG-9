@@ -52,28 +52,27 @@ Wag9PneumoE70Panel::Wag9PneumoE70Panel(QWidget* parent)
     m_picture = picture;
     m_scale = scale;
 
-
     placeLed("processor_fault", {577, 26});
     placeLed("system_fault", {577, 66});
     placeLed("psu_normal", {577, 107});
 
-    place("pan_sel_sw", QStringLiteral("SwitchBlack10"), {85, 390}, 3);
+    place("pan_sel_sw", QStringLiteral("SwitchBlack10"), {85, 390}, 3)->setSounds({kSoundRotary});
 
-    place("emergency_cock", QStringLiteral("SwitchBlack11"), {670, 757}, 2, 0, QPoint(176, 80));
-    place("brake_pipe_cock", QStringLiteral("SwitchBlack11"), {904, 757}, 2, 0, QPoint(176, 80));
-    place("pan2", QStringLiteral("SwitchRed2"), {699, 996});
-    place("pan1", QStringLiteral("SwitchRed2"), {934, 997});
-    place("vcb", QStringLiteral("SwitchRed2"), {934, 1093});
+    place("emergency_cock", QStringLiteral("SwitchBlack11"), {670, 757}, 2, 0, QPoint(176, 80))->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("brake_pipe_cock", QStringLiteral("SwitchBlack11"), {904, 757}, 2, 0, QPoint(176, 80))->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("pan2", QStringLiteral("SwitchRed2"), {699, 996})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("pan1", QStringLiteral("SwitchRed2"), {934, 997})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("vcb", QStringLiteral("SwitchRed2"), {934, 1093})->setSounds({kSoundCockOpen, kSoundCockClose});
 
-    place("pantog", QStringLiteral("SwitchKey"), {801, 1090});
-    place("dead_engine", QStringLiteral("SwitchRed2"), {372, 1658}, 2, 1);
+    place("pantog", QStringLiteral("SwitchKey"), {801, 1090})->setSounds({kSoundKeyTurn});
+    place("dead_engine", QStringLiteral("SwitchRed2"), {372, 1658}, 2, 1)->setSounds({kSoundCockOpen, kSoundCockClose});
 
-    place("brake_feed_pipe", QStringLiteral("SwitchBlack12"), {881, 1548}, 2, 1, QPoint(124, 24));
-    place("sand_1", QStringLiteral("SwitchRed2"), {125, 1860});
-    place("sand_2", QStringLiteral("SwitchRed2"), {280, 1860});
+    place("brake_feed_pipe", QStringLiteral("SwitchBlack12"), {881, 1548}, 2, 1, QPoint(124, 24))->setSounds({kSoundCockClose, kSoundCockOpen});
+    place("sand_1", QStringLiteral("SwitchRed2"), {125, 1860})->setSounds({kSoundCockOpen, kSoundCockClose});
+    place("sand_2", QStringLiteral("SwitchRed2"), {280, 1860})->setSounds({kSoundCockOpen, kSoundCockClose});
 
     place("isolating_handle", QStringLiteral("IsolatingHandle"), {33, 1498}, 5, 0, std::nullopt,
-        SwitchActuation::Lever);
+        SwitchActuation::Lever)->setSounds({kSoundHandlePush, kSoundHandlePull});
 
     const QPixmap needlePix(QStringLiteral(":/Wag9/fs/pneumo/e70/ArrowBlack1.png"));
     const QPixmap needleFitted = needlePix.scaled(
@@ -105,7 +104,7 @@ void Wag9PneumoE70Panel::setLed(const QString &name, bool on)
     led->setPixmap(QPixmap(on ? onPicture : kLedOff));
 }
 
-void Wag9PneumoE70Panel::place(const char* name, const QString& sprite, const QPoint& pivot,
+Wag9SpriteSwitch* Wag9PneumoE70Panel::place(const char* name, const QString& sprite, const QPoint& pivot,
     int frameCount, int initial, std::optional<QPoint> hinge, SwitchActuation actuation)
 {
     const QStringList frames = framesOf(QStringLiteral("pneumo/e70"), sprite, frameCount);
@@ -116,6 +115,7 @@ void Wag9PneumoE70Panel::place(const char* name, const QString& sprite, const QP
 
     auto* sw = new Wag9SpriteSwitch(frames, initial, center, m_picture, actuation, m_scale);
     sw->setObjectName(QString::fromLatin1(name));
+    return sw;
 }
 
 void Wag9PneumoE70Panel::placeLed(const char* name, const QPoint& pos)

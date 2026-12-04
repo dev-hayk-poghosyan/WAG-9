@@ -8,9 +8,18 @@
 namespace
 {
 
+// A circuit breaker: two frames and the breaker click.
 void addPair(QWidget* parent, const QString& sprite, int x, int y, const QString& name)
 {
-    addSwitch(parent, framesOf(QStringLiteral("cubicle"), sprite, 2), 0, x, y, name);
+    auto* breaker = addSwitch(parent, framesOf(QStringLiteral("cubicle"), sprite, 2), 0, x, y, name);
+    breaker->setSounds({kSoundBreaker});
+}
+
+// A push button: press and release clicks.
+void setButtonSounds(Wag9SpriteSwitch* button)
+{
+    button->setSounds({kSoundButtonPress});
+    button->setReleaseSound(kSoundButtonRelease);
 }
 
 void addRow(QWidget* parent, const QString& sprite, int y, const QList<int>& xs, const QStringList& names)
@@ -40,17 +49,18 @@ void buildSb1(QWidget* parent)
     const QStringList blueFrames = framesOf(QStringLiteral("cubicle"), QStringLiteral("SwitchBlue"), 2);
     const QStringList relayFrames = framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_White1"), 2);
 
-    addSwitch(parent, twoWay, 0, 65, 110, "sb1_failure_mode_operation");
-    addSwitch(parent, twoWay, 0, 357, 110, "sb1_configuration_switch");
-    addSwitch(parent, twoWay, 0, 502, 110, "sb1_vigilance_device_cut_off");
-    addSwitch(parent, blueFrames, 0, 729, 132, "sb1_simulation");
+    addSwitch(parent, twoWay, 0, 65, 110, "sb1_failure_mode_operation")->setSounds({kSoundRotary});
+    addSwitch(parent, twoWay, 0, 357, 110, "sb1_configuration_switch")->setSounds({kSoundRotary});
+    addSwitch(parent, twoWay, 0, 502, 110, "sb1_vigilance_device_cut_off")->setSounds({kSoundRotary});
+    addSwitch(parent, blueFrames, 0, 729, 132, "sb1_simulation")->setSounds({kSoundRotary});
 
     auto* bogieCutOut = addSwitch(parent, fourWay, 0, 211, 110, "sb1_bogie_cut_out", SwitchActuation::Choose);
     bogieCutOut->setChoices({{"NORM", 0}, {"I", 1}, {"II", 3}, {"I+II", 2}});
+    bogieCutOut->setSounds({kSoundRotary});
 
-    addSwitch(parent,
+    setButtonSounds(addSwitch(parent,
         framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_YellowLamp1"), 4),
-        0, 853, 124, "sb1_configuration_button", SwitchActuation::Lamp);
+        0, 853, 124, "sb1_configuration_button", SwitchActuation::Lamp));
 
     addRow(parent, QStringLiteral("SwitchBlack6"), 342,
         {47, 90, 133, 176, 262, 305, 348, 391, 435, 478, 521},
@@ -69,12 +79,14 @@ void buildSb1(QWidget* parent)
         });
 
     addSwitch(parent, relayFrames, 0, 58, 682, "sb1_relay_control_electronics_off", SwitchActuation::Indicator);
-    addSwitch(parent, relayFrames, 0, 213, 682, "sb1_power_supply_cab_contactor", SwitchActuation::PushIn);
-    addSwitch(parent, relayFrames, 0, 365, 682, "sb1_auxiliary_contactor_vcb", SwitchActuation::PushIn);
+    addSwitch(parent, relayFrames, 0, 213, 682, "sb1_power_supply_cab_contactor", SwitchActuation::PushIn)
+        ->setSounds({kSoundButtonPress});
+    addSwitch(parent, relayFrames, 0, 365, 682, "sb1_auxiliary_contactor_vcb", SwitchActuation::PushIn)
+        ->setSounds({kSoundButtonPress});
     addSwitch(parent, relayFrames, 0, 520, 682, "sb1_relay_time_delay_vcb", SwitchActuation::Indicator);
 
     addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("OCR"), 5), 1, 758, 420,
-        "sb1_ocr", SwitchActuation::Reset);
+        "sb1_ocr", SwitchActuation::Reset)->setSounds({kSoundMicroswitch});
 }
 
 void buildHb1(QWidget* parent)
@@ -159,18 +171,17 @@ void buildSb2(QWidget* parent)
         QStringLiteral(":/Wag9/fs/cubicle/SwitchWhite1_02.png")
     };
 
-    addSwitch(parent, breaker, 0, 101, 669, "sb2_output_battery_charger");
-    addSwitch(parent, breaker, 0, 316, 669, "sb2_control_circuit_locomotive");
+    addSwitch(parent, breaker, 0, 101, 669, "sb2_output_battery_charger")->setSounds({kSoundBreaker});
+    addSwitch(parent, breaker, 0, 316, 669, "sb2_control_circuit_locomotive")->setSounds({kSoundBreaker});
 
     const QStringList contactorFrames = framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_White1"), 2);
-    addSwitch(parent, contactorFrames, 0, 252, 947, "sb2_contactor_130_1", SwitchActuation::PushIn);
-    addSwitch(parent, contactorFrames, 0, 406, 947, "sb2_contactor_211", SwitchActuation::PushIn);
-    addSwitch(parent, contactorFrames, 0, 560, 947, "sb2_contactor_126_6", SwitchActuation::PushIn);
-    addSwitch(parent, contactorFrames, 0, 713, 947, "sb2_contactor_126_7_2", SwitchActuation::PushIn);
+    addSwitch(parent, contactorFrames, 0, 252, 947, "sb2_contactor_130_1", SwitchActuation::PushIn)->setSounds({kSoundButtonPress});
+    addSwitch(parent, contactorFrames, 0, 406, 947, "sb2_contactor_211", SwitchActuation::PushIn)->setSounds({kSoundButtonPress});
+    addSwitch(parent, contactorFrames, 0, 560, 947, "sb2_contactor_126_6", SwitchActuation::PushIn)->setSounds({kSoundButtonPress});
+    addSwitch(parent, contactorFrames, 0, 713, 947, "sb2_contactor_126_7_2", SwitchActuation::PushIn)->setSounds({kSoundButtonPress});
 
-
-    addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_Black01"), 2), 0, 703, 675,
-        "sb2_fire_detection_reset", SwitchActuation::Momentary);
+    setButtonSounds(addSwitch(parent, framesOf(QStringLiteral("cubicle"), QStringLiteral("BTN_Black01"), 2), 0, 703, 675,
+        "sb2_fire_detection_reset", SwitchActuation::Momentary));
     addLamp(parent, {715, 727}, QStringLiteral("fire_in_operation"));
     addLamp(parent, {715, 748}, QStringLiteral("fire_fault"));
     addLamp(parent, {715, 769}, QStringLiteral("fire_alarm_smoke_1"));

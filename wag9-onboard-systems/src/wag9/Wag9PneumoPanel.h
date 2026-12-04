@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Wag9SpriteSwitch.h"
+
 #include <QPoint>
 #include <QWidget>
 
@@ -13,7 +15,7 @@ class Wag9PneumoPanel : public QWidget
         void setPressure(double value);
 
     private:
-        void place(const char *name, const QString& sprite, const QPoint& topLeft,
+        Wag9SpriteSwitch* place(const char *name, const QString& sprite, const QPoint& topLeft,
                 int frameCount = 2, int initial = 0);
 
         Wag9Needle* m_needle = nullptr;
