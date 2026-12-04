@@ -262,6 +262,8 @@ VCB: без ошибки накладки нет; при `vcb_failure = true` к
 
 `hintsButton` показывает и прячет `QLabel` `hint_*` с подписями PT, SB1, HB1, SB2, HB2. У подписей стоит `WA_TransparentForMouseEvents`, поэтому клик по надписи проходит в зону под ней. Если открыт попап, он остаётся поверх подписей.
 
+**Автоматы от симулятора.** Все 54 автомата шкафов приходят во входящем сообщении (поля 26–79, `true` = включён) и уходят в исходящем, как раньше. `handleIncomingPackageFromSim` передаёт каждый в `setBreakerFromSim`, а тот ставит кадр, только если значение отличается от прошлого пришедшего (`m_breakersFromSim`). Первое значение ставится всегда: так симулятор задаёт начальное положение, а сменой значения выбивает или включает автомат. Клик обучаемого не отскакивает от старого значения в следующих пакетах. На `disconnected` память очищается.
+
 ## Связь с симулятором
 
 `Wag9FsServer` — ZMQ-сокет `SERVER` на адресе из `Wag9.xml`. Клиентом первым подключается симулятор. Пока клиента нет, исходящие пакеты не отправляются.
@@ -296,6 +298,8 @@ message FaultStationIncomingMessage
     optional bool fire_fault = 23;
     optional bool fire_alarm_smoke_1 = 24;
     optional bool fire_alarm_smoke_2 = 25;
+    // 26–79: optional bool <breaker> — every SB1, HB1, SB2 and HB2 circuit breaker,
+    // named as in the outgoing Sb1/Hb1/Sb2/Hb2, true = ON.
 }
 ```
 

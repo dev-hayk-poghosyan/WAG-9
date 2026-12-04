@@ -13,7 +13,8 @@
 Без аргументов открывается окно. В окне тестер ещё и отвечает на нажатия,
 как симулятор: читает исходящие пакеты станции, и когда растёт счётчик
 нажатий, ставит контактору «замкнут», снимает OCR «сработало», а Reset
-пожарного блока гасит Alarm Smoke 1 и 2. Галочкой внизу это выключается. --sweep качает обе стрелки, зажигает
+пожарного блока гасит Alarm Smoke 1 и 2. Галочкой внизу это выключается.
+Справа автоматы четырёх шкафов: галочка «слать» над шкафом, галочка у автомата — «включён». --sweep качает обе стрелки, зажигает
 лампы по очереди и поднимает-опускает пантографы. Окно wag9_fs должно быть уже запущено. Приёмник
 fs_receive_from_server.py можно держать открытым одновременно: станция
 отвечает первому клиенту, а пакеты принимает от всех.
@@ -76,6 +77,71 @@ BLOWERS = (
 )
 BLOWER_STATES = ("power_off", "working", "failure")
 VCB_FAILURE_FIELD = 17
+# Circuit breakers by cabinet: caption, then (field number, key = the breaker name in the station).
+BREAKERS = (
+    ("SB1", (
+        (26, "sb1_drivers_cab"),
+        (27, "sb1_panto_vcb_control"),
+        (28, "sb1_24v_48v_power_supply"),
+        (29, "sb1_lighting_front"),
+        (30, "sb1_electronics_traction_converter_1"),
+        (31, "sb1_power_supply_gate_units"),
+        (32, "sb1_monitoring"),
+        (33, "sb1_electronics_aux_converter_1"),
+        (34, "sb1_central_electronics_1"),
+        (35, "sb1_central_electronics_2"),
+        (36, "sb1_speed_sensor"),
+    )),
+    ("HB1", (
+        (37, "hb1_transformer_oil_pump"),
+        (38, "hb1_converter_oil_pump"),
+        (39, "hb1_main_compressor"),
+        (40, "hb1_traction_motor_blower"),
+        (41, "hb1_scavenge_blower_tm"),
+        (42, "hb1_vent_oil_cooler"),
+        (43, "hb1_mrb1"),
+        (44, "hb1_scavenge_blower_mr"),
+        (45, "hb1_cab_ventilation"),
+        (46, "hb1_cab_heater"),
+        (47, "hb1_crew_fan"),
+    )),
+    ("SB2", (
+        (48, "sb2_auxiliary_compressor"),
+        (49, "sb2_drivers_cab"),
+        (50, "sb2_lighting_machine_room"),
+        (51, "sb2_power_supply_gate_units"),
+        (52, "sb2_commissioning_1"),
+        (53, "sb2_vigilance_control"),
+        (54, "sb2_pneumatic_panel"),
+        (55, "sb2_commissioning_2"),
+        (56, "sb2_24v_48v_power_supply"),
+        (57, "sb2_marker_lights"),
+        (58, "sb2_lighting_front"),
+        (59, "sb2_electronics_traction_converter_2"),
+        (60, "sb2_monitoring"),
+        (61, "sb2_electronics_aux_converter_2"),
+        (62, "sb2_electronics_aux_converter_3"),
+        (63, "sb2_central_electronics_2"),
+        (64, "sb2_central_electronics_3"),
+        (65, "sb2_memotel_speedometer"),
+        (66, "sb2_aux_contactor"),
+        (67, "sb2_power_supply_air_dryer"),
+        (68, "sb2_mcb_for_air_dryer"),
+        (69, "sb2_output_battery_charger"),
+        (70, "sb2_control_circuit_locomotive"),
+    )),
+    ("HB2", (
+        (71, "hb2_transformer_oil_pump"),
+        (72, "hb2_converter_oil_pump"),
+        (73, "hb2_main_compressor"),
+        (74, "hb2_traction_motor_blower"),
+        (75, "hb2_scavenge_blower_tm"),
+        (76, "hb2_vent_oil_cooler"),
+        (77, "hb2_m_c_room_blower"),
+        (78, "hb2_scavenge_blower_mr"),
+        (79, "hb2_circuit_breaker_for_cab_ac"),
+    )),
+)
 # What the simulator does when a press counter in the station's outgoing packet grows:
 # group, counter, then the SB1_STATES keys and the values to put there.
 REACTIONS = (
@@ -137,6 +203,10 @@ def build_packet(state):
             fields[number] = encode_bool(number, state[key])     # enum and bool are both varints
     if state.get("vcb_failure") is not None:
         fields[VCB_FAILURE_FIELD] = encode_bool(VCB_FAILURE_FIELD, state["vcb_failure"])
+    for _, breakers in BREAKERS:
+        for number, key in breakers:
+            if state.get(key) is not None:
+                fields[number] = encode_bool(number, state[key])
     incoming = b"".join(fields[number] for number in sorted(fields))
     return encode_bytes(1, b"WAG9") + encode_bytes(2, incoming)
 
@@ -324,6 +394,22 @@ class SenderWindow:
                         variable=self._simulate).grid(row=row, column=0, columnspan=4, padx=8,
                                                       pady=(0, 8), sticky=tk.W)
 
+        # Breakers sit to the right, one column per cabinet. The station moves a breaker only
+        # when the value sent changes, so a click in wag9_fs stays until a box here is changed.
+        breakers = ttk.Frame(self._root)
+        breakers.grid(row=0, column=4, rowspan=row + 1, padx=8, pady=6, sticky=tk.N)
+        self._breakers = {}
+        for column, (title, cabinet) in enumerate(BREAKERS):
+            box = ttk.LabelFrame(breakers, text=title, padding=4)
+            box.grid(row=0, column=column, padx=4, sticky=tk.N)
+            enabled = tk.BooleanVar(value=True)
+            ttk.Checkbutton(box, text="слать", variable=enabled).grid(row=0, column=0, sticky=tk.W)
+            for line, (_, key) in enumerate(cabinet, start=1):
+                value = tk.BooleanVar(value=False)
+                ttk.Checkbutton(box, text=key.split("_", 1)[1], variable=value).grid(
+                    row=line, column=0, sticky=tk.W)
+                self._breakers[key] = (enabled, value)
+
         self._root.protocol("WM_DELETE_WINDOW", self._close)
         threading.Thread(target=self._send, name="fs-sender", daemon=True).start()
         self._root.after(int(PERIOD_S * 1000), self._tick)
@@ -353,6 +439,9 @@ class SenderWindow:
         for key, (enabled, blower) in self._blowers.items():
             state[key] = BLOWER_STATES.index(blower.get()) if enabled.get() else None
         state["vcb_failure"] = self._vcb_failure.get() if self._vcb_enabled.get() else None
+
+        for key, (enabled, value) in self._breakers.items():
+            state[key] = value.get() if enabled.get() else None
 
         with self._lock:
             self._current = state

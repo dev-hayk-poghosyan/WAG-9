@@ -193,4 +193,66 @@ message FaultStationIncomingMessage
     optional bool fire_fault = 23;
     optional bool fire_alarm_smoke_1 = 24;
     optional bool fire_alarm_smoke_2 = 25;
+
+    // SB1 circuit breakers, true = ON.
+    optional bool sb1_drivers_cab = 26;
+    optional bool sb1_panto_vcb_control = 27;
+    optional bool sb1_24v_48v_power_supply = 28;
+    optional bool sb1_lighting_front = 29;
+    optional bool sb1_electronics_traction_converter_1 = 30;
+    optional bool sb1_power_supply_gate_units = 31;
+    optional bool sb1_monitoring = 32;
+    optional bool sb1_electronics_aux_converter_1 = 33;
+    optional bool sb1_central_electronics_1 = 34;
+    optional bool sb1_central_electronics_2 = 35;
+    optional bool sb1_speed_sensor = 36;
+
+    // HB1 circuit breakers, true = ON.
+    optional bool hb1_transformer_oil_pump = 37;
+    optional bool hb1_converter_oil_pump = 38;
+    optional bool hb1_main_compressor = 39;
+    optional bool hb1_traction_motor_blower = 40;
+    optional bool hb1_scavenge_blower_tm = 41;
+    optional bool hb1_vent_oil_cooler = 42;
+    optional bool hb1_mrb1 = 43;
+    optional bool hb1_scavenge_blower_mr = 44;
+    optional bool hb1_cab_ventilation = 45;
+    optional bool hb1_cab_heater = 46;
+    optional bool hb1_crew_fan = 47;
+
+    // SB2 circuit breakers, true = ON.
+    optional bool sb2_auxiliary_compressor = 48;
+    optional bool sb2_drivers_cab = 49;
+    optional bool sb2_lighting_machine_room = 50;
+    optional bool sb2_power_supply_gate_units = 51;
+    optional bool sb2_commissioning_1 = 52;
+    optional bool sb2_vigilance_control = 53;
+    optional bool sb2_pneumatic_panel = 54;
+    optional bool sb2_commissioning_2 = 55;
+    optional bool sb2_24v_48v_power_supply = 56;
+    optional bool sb2_marker_lights = 57;
+    optional bool sb2_lighting_front = 58;
+    optional bool sb2_electronics_traction_converter_2 = 59;
+    optional bool sb2_monitoring = 60;
+    optional bool sb2_electronics_aux_converter_2 = 61;
+    optional bool sb2_electronics_aux_converter_3 = 62;
+    optional bool sb2_central_electronics_2 = 63;
+    optional bool sb2_central_electronics_3 = 64;
+    optional bool sb2_memotel_speedometer = 65;
+    optional bool sb2_aux_contactor = 66;
+    optional bool sb2_power_supply_air_dryer = 67;
+    optional bool sb2_mcb_for_air_dryer = 68;
+    optional bool sb2_output_battery_charger = 69;
+    optional bool sb2_control_circuit_locomotive = 70;
+
+    // HB2 circuit breakers, true = ON.
+    optional bool hb2_transformer_oil_pump = 71;
+    optional bool hb2_converter_oil_pump = 72;
+    optional bool hb2_main_compressor = 73;
+    optional bool hb2_traction_motor_blower = 74;
+    optional bool hb2_scavenge_blower_tm = 75;
+    optional bool hb2_vent_oil_cooler = 76;
+    optional bool hb2_m_c_room_blower = 77;
+    optional bool hb2_scavenge_blower_mr = 78;
+    optional bool hb2_circuit_breaker_for_cab_ac = 79;
 }
