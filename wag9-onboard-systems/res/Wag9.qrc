@@ -3,8 +3,6 @@
         <file>fonts/BarlowSemiCondensed-Bold.ttf</file>
         <file>fs/sounds/Breaker.wav</file>
         <file>fs/sounds/Rotary.wav</file>
-        <file>fs/sounds/CockOpen.wav</file>
-        <file>fs/sounds/CockClose.wav</file>
         <file>fs/sounds/KeyTurn.wav</file>
         <file>fs/sounds/ButtonPress.wav</file>
         <file>fs/sounds/ButtonRelease.wav</file>
