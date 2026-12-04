@@ -14,7 +14,8 @@
 как симулятор: читает исходящие пакеты станции, и когда растёт счётчик
 нажатий, ставит контактору «замкнут», снимает OCR «сработало», а Reset
 пожарного блока гасит Alarm Smoke 1 и 2. Галочкой внизу это выключается.
-Справа автоматы четырёх шкафов: галочка «слать» над шкафом, галочка у автомата — «включён». --sweep качает обе стрелки, зажигает
+Справа автоматы четырёх шкафов: галочка «слать» над шкафом, галочка у автомата — «включён».
+Под автоматами SB1 — переключатели 152, 154, 160, 237, SIMULATION и лампа CONFIGURATION. --sweep качает обе стрелки, зажигает
 лампы по очереди и поднимает-опускает пантографы. Окно wag9_fs должно быть уже запущено. Приёмник
 fs_receive_from_server.py можно держать открытым одновременно: станция
 отвечает первому клиенту, а пакеты принимает от всех.
@@ -77,6 +78,18 @@ BLOWERS = (
 )
 BLOWER_STATES = ("power_off", "working", "failure")
 VCB_FAILURE_FIELD = 17
+# SB1 selectors: field number, key, the values in enum order. Sent with the SB1 breakers.
+SB1_SELECTORS = (
+    (80, "sb1_failure_mode_operation", ('O', 'I')),
+    (81, "sb1_bogie_cut_out", ('NORM', 'I', 'I+II', 'II')),
+    (82, "sb1_configuration_switch", ('I', 'O')),
+    (83, "sb1_vigilance_device_cut_off", ('I', 'O')),
+)
+# SB1 switches with two positions: field number, key, checkbox text.
+SB1_SWITCHES = (
+    (84, "sb1_simulation", "simulation"),
+    (85, "sb1_configuration_button", "configuration: лампа"),
+)
 # Circuit breakers by cabinet: caption, then (field number, key = the breaker name in the station).
 BREAKERS = (
     ("SB1", (
@@ -207,6 +220,9 @@ def build_packet(state):
         for number, key in breakers:
             if state.get(key) is not None:
                 fields[number] = encode_bool(number, state[key])
+    for number, key, _ in SB1_SELECTORS + SB1_SWITCHES:
+        if state.get(key) is not None:
+            fields[number] = encode_bool(number, state[key])     # enum and bool are both varints
     incoming = b"".join(fields[number] for number in sorted(fields))
     return encode_bytes(1, b"WAG9") + encode_bytes(2, incoming)
 
@@ -409,6 +425,21 @@ class SenderWindow:
                 ttk.Checkbutton(box, text=key.split("_", 1)[1], variable=value).grid(
                     row=line, column=0, sticky=tk.W)
                 self._breakers[key] = (enabled, value)
+            if title == "SB1":
+                line = len(cabinet) + 1
+                self._sb1_selectors = {}
+                for _, key, names in SB1_SELECTORS:
+                    value = tk.StringVar(value=names[0])
+                    ttk.Label(box, text=key.split("_", 1)[1]).grid(row=line, column=0, pady=(4, 0), sticky=tk.W)
+                    ttk.Combobox(box, textvariable=value, values=names, state="readonly", width=8).grid(
+                        row=line + 1, column=0, sticky=tk.W)
+                    self._sb1_selectors[key] = (enabled, value, names)
+                    line += 2
+                for _, key, text in SB1_SWITCHES:
+                    value = tk.BooleanVar(value=False)
+                    ttk.Checkbutton(box, text=text, variable=value).grid(row=line, column=0, sticky=tk.W)
+                    self._breakers[key] = (enabled, value)
+                    line += 1
 
         self._root.protocol("WM_DELETE_WINDOW", self._close)
         threading.Thread(target=self._send, name="fs-sender", daemon=True).start()
@@ -442,6 +473,8 @@ class SenderWindow:
 
         for key, (enabled, value) in self._breakers.items():
             state[key] = value.get() if enabled.get() else None
+        for key, (enabled, value, names) in self._sb1_selectors.items():
+            state[key] = names.index(value.get()) if enabled.get() else None
 
         with self._lock:
             self._current = state
