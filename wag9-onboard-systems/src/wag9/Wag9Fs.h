@@ -50,7 +50,7 @@ class Wag9Fs : public QFrame
         void createServer();
         void reportStationState();
         void handleIncomingPackageFromSim(const proto::wag9::fs::FaultStationIncomingMessage& msg);
-        void setBreakerFromSim(QWidget* panel, const char* name, bool on);
+        void setSwitchFromSim(QWidget* panel, const char* name, int position);
 
         Ui::Wag9Fs ui;
         std::shared_ptr<Wag9Configuration const> m_staticConfig;
@@ -70,6 +70,6 @@ class Wag9Fs : public QFrame
         Wag9StatusSprite* m_machineRoomBlower[2] = {};
         // One VCB drawn on both views: right view, left view.
         Wag9StatusSprite* m_vcb[2] = {};
-        // The last breaker values received from the simulator, by breaker name; cleared on disconnect.
-        QHash<QString, bool> m_breakersFromSim;
+        // The last cabinet control positions received from the simulator, by name; cleared on disconnect.
+        QHash<QString, int> m_switchesFromSim;
 };

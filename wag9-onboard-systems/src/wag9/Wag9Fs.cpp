@@ -613,7 +613,7 @@ void Wag9Fs::createServer()
     connect(m_server.get(), &Wag9FsServer::disconnected, this, [this]
     {
         setBrakeSystemLocked(false);
-        m_breakersFromSim.clear();
+        m_switchesFromSim.clear();
     });
 
     m_reportTimer.setInterval(kReportIntervalMs);
@@ -776,236 +776,260 @@ void Wag9Fs::handleIncomingPackageFromSim(const proto::wag9::fs::FaultStationInc
 
     if (msg.has_sb1_drivers_cab())
     {
-        setBreakerFromSim(sb1, "sb1_drivers_cab", msg.sb1_drivers_cab());
+        setSwitchFromSim(sb1, "sb1_drivers_cab", msg.sb1_drivers_cab() ? 1 : 0);
     }
     if (msg.has_sb1_panto_vcb_control())
     {
-        setBreakerFromSim(sb1, "sb1_panto_vcb_control", msg.sb1_panto_vcb_control());
+        setSwitchFromSim(sb1, "sb1_panto_vcb_control", msg.sb1_panto_vcb_control() ? 1 : 0);
     }
     if (msg.has_sb1_24v_48v_power_supply())
     {
-        setBreakerFromSim(sb1, "sb1_24v_48v_power_supply", msg.sb1_24v_48v_power_supply());
+        setSwitchFromSim(sb1, "sb1_24v_48v_power_supply", msg.sb1_24v_48v_power_supply() ? 1 : 0);
     }
     if (msg.has_sb1_lighting_front())
     {
-        setBreakerFromSim(sb1, "sb1_lighting_front", msg.sb1_lighting_front());
+        setSwitchFromSim(sb1, "sb1_lighting_front", msg.sb1_lighting_front() ? 1 : 0);
     }
     if (msg.has_sb1_electronics_traction_converter_1())
     {
-        setBreakerFromSim(sb1, "sb1_electronics_traction_converter_1", msg.sb1_electronics_traction_converter_1());
+        setSwitchFromSim(sb1, "sb1_electronics_traction_converter_1", msg.sb1_electronics_traction_converter_1() ? 1 : 0);
     }
     if (msg.has_sb1_power_supply_gate_units())
     {
-        setBreakerFromSim(sb1, "sb1_power_supply_gate_units", msg.sb1_power_supply_gate_units());
+        setSwitchFromSim(sb1, "sb1_power_supply_gate_units", msg.sb1_power_supply_gate_units() ? 1 : 0);
     }
     if (msg.has_sb1_monitoring())
     {
-        setBreakerFromSim(sb1, "sb1_monitoring", msg.sb1_monitoring());
+        setSwitchFromSim(sb1, "sb1_monitoring", msg.sb1_monitoring() ? 1 : 0);
     }
     if (msg.has_sb1_electronics_aux_converter_1())
     {
-        setBreakerFromSim(sb1, "sb1_electronics_aux_converter_1", msg.sb1_electronics_aux_converter_1());
+        setSwitchFromSim(sb1, "sb1_electronics_aux_converter_1", msg.sb1_electronics_aux_converter_1() ? 1 : 0);
     }
     if (msg.has_sb1_central_electronics_1())
     {
-        setBreakerFromSim(sb1, "sb1_central_electronics_1", msg.sb1_central_electronics_1());
+        setSwitchFromSim(sb1, "sb1_central_electronics_1", msg.sb1_central_electronics_1() ? 1 : 0);
     }
     if (msg.has_sb1_central_electronics_2())
     {
-        setBreakerFromSim(sb1, "sb1_central_electronics_2", msg.sb1_central_electronics_2());
+        setSwitchFromSim(sb1, "sb1_central_electronics_2", msg.sb1_central_electronics_2() ? 1 : 0);
     }
     if (msg.has_sb1_speed_sensor())
     {
-        setBreakerFromSim(sb1, "sb1_speed_sensor", msg.sb1_speed_sensor());
+        setSwitchFromSim(sb1, "sb1_speed_sensor", msg.sb1_speed_sensor() ? 1 : 0);
+    }
+    if (msg.has_sb1_failure_mode_operation())
+    {
+        setSwitchFromSim(sb1, "sb1_failure_mode_operation", msg.sb1_failure_mode_operation());
+    }
+    if (msg.has_sb1_bogie_cut_out())
+    {
+        setSwitchFromSim(sb1, "sb1_bogie_cut_out", msg.sb1_bogie_cut_out());
+    }
+    if (msg.has_sb1_configuration_switch())
+    {
+        setSwitchFromSim(sb1, "sb1_configuration_switch", msg.sb1_configuration_switch());
+    }
+    if (msg.has_sb1_vigilance_device_cut_off())
+    {
+        setSwitchFromSim(sb1, "sb1_vigilance_device_cut_off", msg.sb1_vigilance_device_cut_off());
+    }
+    if (msg.has_sb1_simulation())
+    {
+        setSwitchFromSim(sb1, "sb1_simulation", msg.sb1_simulation() ? 1 : 0);
+    }
+    if (msg.has_sb1_configuration_button())
+    {
+        setSwitchFromSim(sb1, "sb1_configuration_button", msg.sb1_configuration_button() ? 1 : 0);
     }
 
     if (msg.has_hb1_transformer_oil_pump())
     {
-        setBreakerFromSim(hb1, "hb1_transformer_oil_pump", msg.hb1_transformer_oil_pump());
+        setSwitchFromSim(hb1, "hb1_transformer_oil_pump", msg.hb1_transformer_oil_pump() ? 1 : 0);
     }
     if (msg.has_hb1_converter_oil_pump())
     {
-        setBreakerFromSim(hb1, "hb1_converter_oil_pump", msg.hb1_converter_oil_pump());
+        setSwitchFromSim(hb1, "hb1_converter_oil_pump", msg.hb1_converter_oil_pump() ? 1 : 0);
     }
     if (msg.has_hb1_main_compressor())
     {
-        setBreakerFromSim(hb1, "hb1_main_compressor", msg.hb1_main_compressor());
+        setSwitchFromSim(hb1, "hb1_main_compressor", msg.hb1_main_compressor() ? 1 : 0);
     }
     if (msg.has_hb1_traction_motor_blower())
     {
-        setBreakerFromSim(hb1, "hb1_traction_motor_blower", msg.hb1_traction_motor_blower());
+        setSwitchFromSim(hb1, "hb1_traction_motor_blower", msg.hb1_traction_motor_blower() ? 1 : 0);
     }
     if (msg.has_hb1_scavenge_blower_tm())
     {
-        setBreakerFromSim(hb1, "hb1_scavenge_blower_tm", msg.hb1_scavenge_blower_tm());
+        setSwitchFromSim(hb1, "hb1_scavenge_blower_tm", msg.hb1_scavenge_blower_tm() ? 1 : 0);
     }
     if (msg.has_hb1_vent_oil_cooler())
     {
-        setBreakerFromSim(hb1, "hb1_vent_oil_cooler", msg.hb1_vent_oil_cooler());
+        setSwitchFromSim(hb1, "hb1_vent_oil_cooler", msg.hb1_vent_oil_cooler() ? 1 : 0);
     }
     if (msg.has_hb1_mrb1())
     {
-        setBreakerFromSim(hb1, "hb1_mrb1", msg.hb1_mrb1());
+        setSwitchFromSim(hb1, "hb1_mrb1", msg.hb1_mrb1() ? 1 : 0);
     }
     if (msg.has_hb1_scavenge_blower_mr())
     {
-        setBreakerFromSim(hb1, "hb1_scavenge_blower_mr", msg.hb1_scavenge_blower_mr());
+        setSwitchFromSim(hb1, "hb1_scavenge_blower_mr", msg.hb1_scavenge_blower_mr() ? 1 : 0);
     }
     if (msg.has_hb1_cab_ventilation())
     {
-        setBreakerFromSim(hb1, "hb1_cab_ventilation", msg.hb1_cab_ventilation());
+        setSwitchFromSim(hb1, "hb1_cab_ventilation", msg.hb1_cab_ventilation() ? 1 : 0);
     }
     if (msg.has_hb1_cab_heater())
     {
-        setBreakerFromSim(hb1, "hb1_cab_heater", msg.hb1_cab_heater());
+        setSwitchFromSim(hb1, "hb1_cab_heater", msg.hb1_cab_heater() ? 1 : 0);
     }
     if (msg.has_hb1_crew_fan())
     {
-        setBreakerFromSim(hb1, "hb1_crew_fan", msg.hb1_crew_fan());
+        setSwitchFromSim(hb1, "hb1_crew_fan", msg.hb1_crew_fan() ? 1 : 0);
     }
 
     if (msg.has_sb2_auxiliary_compressor())
     {
-        setBreakerFromSim(sb2, "sb2_auxiliary_compressor", msg.sb2_auxiliary_compressor());
+        setSwitchFromSim(sb2, "sb2_auxiliary_compressor", msg.sb2_auxiliary_compressor() ? 1 : 0);
     }
     if (msg.has_sb2_drivers_cab())
     {
-        setBreakerFromSim(sb2, "sb2_drivers_cab", msg.sb2_drivers_cab());
+        setSwitchFromSim(sb2, "sb2_drivers_cab", msg.sb2_drivers_cab() ? 1 : 0);
     }
     if (msg.has_sb2_lighting_machine_room())
     {
-        setBreakerFromSim(sb2, "sb2_lighting_machine_room", msg.sb2_lighting_machine_room());
+        setSwitchFromSim(sb2, "sb2_lighting_machine_room", msg.sb2_lighting_machine_room() ? 1 : 0);
     }
     if (msg.has_sb2_power_supply_gate_units())
     {
-        setBreakerFromSim(sb2, "sb2_power_supply_gate_units", msg.sb2_power_supply_gate_units());
+        setSwitchFromSim(sb2, "sb2_power_supply_gate_units", msg.sb2_power_supply_gate_units() ? 1 : 0);
     }
     if (msg.has_sb2_commissioning_1())
     {
-        setBreakerFromSim(sb2, "sb2_commissioning_1", msg.sb2_commissioning_1());
+        setSwitchFromSim(sb2, "sb2_commissioning_1", msg.sb2_commissioning_1() ? 1 : 0);
     }
     if (msg.has_sb2_vigilance_control())
     {
-        setBreakerFromSim(sb2, "sb2_vigilance_control", msg.sb2_vigilance_control());
+        setSwitchFromSim(sb2, "sb2_vigilance_control", msg.sb2_vigilance_control() ? 1 : 0);
     }
     if (msg.has_sb2_pneumatic_panel())
     {
-        setBreakerFromSim(sb2, "sb2_pneumatic_panel", msg.sb2_pneumatic_panel());
+        setSwitchFromSim(sb2, "sb2_pneumatic_panel", msg.sb2_pneumatic_panel() ? 1 : 0);
     }
     if (msg.has_sb2_commissioning_2())
     {
-        setBreakerFromSim(sb2, "sb2_commissioning_2", msg.sb2_commissioning_2());
+        setSwitchFromSim(sb2, "sb2_commissioning_2", msg.sb2_commissioning_2() ? 1 : 0);
     }
     if (msg.has_sb2_24v_48v_power_supply())
     {
-        setBreakerFromSim(sb2, "sb2_24v_48v_power_supply", msg.sb2_24v_48v_power_supply());
+        setSwitchFromSim(sb2, "sb2_24v_48v_power_supply", msg.sb2_24v_48v_power_supply() ? 1 : 0);
     }
     if (msg.has_sb2_marker_lights())
     {
-        setBreakerFromSim(sb2, "sb2_marker_lights", msg.sb2_marker_lights());
+        setSwitchFromSim(sb2, "sb2_marker_lights", msg.sb2_marker_lights() ? 1 : 0);
     }
     if (msg.has_sb2_lighting_front())
     {
-        setBreakerFromSim(sb2, "sb2_lighting_front", msg.sb2_lighting_front());
+        setSwitchFromSim(sb2, "sb2_lighting_front", msg.sb2_lighting_front() ? 1 : 0);
     }
     if (msg.has_sb2_electronics_traction_converter_2())
     {
-        setBreakerFromSim(sb2, "sb2_electronics_traction_converter_2", msg.sb2_electronics_traction_converter_2());
+        setSwitchFromSim(sb2, "sb2_electronics_traction_converter_2", msg.sb2_electronics_traction_converter_2() ? 1 : 0);
     }
     if (msg.has_sb2_monitoring())
     {
-        setBreakerFromSim(sb2, "sb2_monitoring", msg.sb2_monitoring());
+        setSwitchFromSim(sb2, "sb2_monitoring", msg.sb2_monitoring() ? 1 : 0);
     }
     if (msg.has_sb2_electronics_aux_converter_2())
     {
-        setBreakerFromSim(sb2, "sb2_electronics_aux_converter_2", msg.sb2_electronics_aux_converter_2());
+        setSwitchFromSim(sb2, "sb2_electronics_aux_converter_2", msg.sb2_electronics_aux_converter_2() ? 1 : 0);
     }
     if (msg.has_sb2_electronics_aux_converter_3())
     {
-        setBreakerFromSim(sb2, "sb2_electronics_aux_converter_3", msg.sb2_electronics_aux_converter_3());
+        setSwitchFromSim(sb2, "sb2_electronics_aux_converter_3", msg.sb2_electronics_aux_converter_3() ? 1 : 0);
     }
     if (msg.has_sb2_central_electronics_2())
     {
-        setBreakerFromSim(sb2, "sb2_central_electronics_2", msg.sb2_central_electronics_2());
+        setSwitchFromSim(sb2, "sb2_central_electronics_2", msg.sb2_central_electronics_2() ? 1 : 0);
     }
     if (msg.has_sb2_central_electronics_3())
     {
-        setBreakerFromSim(sb2, "sb2_central_electronics_3", msg.sb2_central_electronics_3());
+        setSwitchFromSim(sb2, "sb2_central_electronics_3", msg.sb2_central_electronics_3() ? 1 : 0);
     }
     if (msg.has_sb2_memotel_speedometer())
     {
-        setBreakerFromSim(sb2, "sb2_memotel_speedometer", msg.sb2_memotel_speedometer());
+        setSwitchFromSim(sb2, "sb2_memotel_speedometer", msg.sb2_memotel_speedometer() ? 1 : 0);
     }
     if (msg.has_sb2_aux_contactor())
     {
-        setBreakerFromSim(sb2, "sb2_aux_contactor", msg.sb2_aux_contactor());
+        setSwitchFromSim(sb2, "sb2_aux_contactor", msg.sb2_aux_contactor() ? 1 : 0);
     }
     if (msg.has_sb2_power_supply_air_dryer())
     {
-        setBreakerFromSim(sb2, "sb2_power_supply_air_dryer", msg.sb2_power_supply_air_dryer());
+        setSwitchFromSim(sb2, "sb2_power_supply_air_dryer", msg.sb2_power_supply_air_dryer() ? 1 : 0);
     }
     if (msg.has_sb2_mcb_for_air_dryer())
     {
-        setBreakerFromSim(sb2, "sb2_mcb_for_air_dryer", msg.sb2_mcb_for_air_dryer());
+        setSwitchFromSim(sb2, "sb2_mcb_for_air_dryer", msg.sb2_mcb_for_air_dryer() ? 1 : 0);
     }
     if (msg.has_sb2_output_battery_charger())
     {
-        setBreakerFromSim(sb2, "sb2_output_battery_charger", msg.sb2_output_battery_charger());
+        setSwitchFromSim(sb2, "sb2_output_battery_charger", msg.sb2_output_battery_charger() ? 1 : 0);
     }
     if (msg.has_sb2_control_circuit_locomotive())
     {
-        setBreakerFromSim(sb2, "sb2_control_circuit_locomotive", msg.sb2_control_circuit_locomotive());
+        setSwitchFromSim(sb2, "sb2_control_circuit_locomotive", msg.sb2_control_circuit_locomotive() ? 1 : 0);
     }
 
     if (msg.has_hb2_transformer_oil_pump())
     {
-        setBreakerFromSim(hb2, "hb2_transformer_oil_pump", msg.hb2_transformer_oil_pump());
+        setSwitchFromSim(hb2, "hb2_transformer_oil_pump", msg.hb2_transformer_oil_pump() ? 1 : 0);
     }
     if (msg.has_hb2_converter_oil_pump())
     {
-        setBreakerFromSim(hb2, "hb2_converter_oil_pump", msg.hb2_converter_oil_pump());
+        setSwitchFromSim(hb2, "hb2_converter_oil_pump", msg.hb2_converter_oil_pump() ? 1 : 0);
     }
     if (msg.has_hb2_main_compressor())
     {
-        setBreakerFromSim(hb2, "hb2_main_compressor", msg.hb2_main_compressor());
+        setSwitchFromSim(hb2, "hb2_main_compressor", msg.hb2_main_compressor() ? 1 : 0);
     }
     if (msg.has_hb2_traction_motor_blower())
     {
-        setBreakerFromSim(hb2, "hb2_traction_motor_blower", msg.hb2_traction_motor_blower());
+        setSwitchFromSim(hb2, "hb2_traction_motor_blower", msg.hb2_traction_motor_blower() ? 1 : 0);
     }
     if (msg.has_hb2_scavenge_blower_tm())
     {
-        setBreakerFromSim(hb2, "hb2_scavenge_blower_tm", msg.hb2_scavenge_blower_tm());
+        setSwitchFromSim(hb2, "hb2_scavenge_blower_tm", msg.hb2_scavenge_blower_tm() ? 1 : 0);
     }
     if (msg.has_hb2_vent_oil_cooler())
     {
-        setBreakerFromSim(hb2, "hb2_vent_oil_cooler", msg.hb2_vent_oil_cooler());
+        setSwitchFromSim(hb2, "hb2_vent_oil_cooler", msg.hb2_vent_oil_cooler() ? 1 : 0);
     }
     if (msg.has_hb2_m_c_room_blower())
     {
-        setBreakerFromSim(hb2, "hb2_m_c_room_blower", msg.hb2_m_c_room_blower());
+        setSwitchFromSim(hb2, "hb2_m_c_room_blower", msg.hb2_m_c_room_blower() ? 1 : 0);
     }
     if (msg.has_hb2_scavenge_blower_mr())
     {
-        setBreakerFromSim(hb2, "hb2_scavenge_blower_mr", msg.hb2_scavenge_blower_mr());
+        setSwitchFromSim(hb2, "hb2_scavenge_blower_mr", msg.hb2_scavenge_blower_mr() ? 1 : 0);
     }
     if (msg.has_hb2_circuit_breaker_for_cab_ac())
     {
-        setBreakerFromSim(hb2, "hb2_circuit_breaker_for_cab_ac", msg.hb2_circuit_breaker_for_cab_ac());
+        setSwitchFromSim(hb2, "hb2_circuit_breaker_for_cab_ac", msg.hb2_circuit_breaker_for_cab_ac() ? 1 : 0);
     }
 }
 
-// The simulator sends the breakers in every packet. A breaker is moved only when the value differs
-// from the one received before: the first value sets the starting position, a change trips or closes
-// the breaker, and the same old value in the next packets does not undo the trainee's click.
-void Wag9Fs::setBreakerFromSim(QWidget* panel, const char* name, bool on)
+// The simulator sends the cabinet controls in every packet. A control is moved only when the value differs
+// from the one received before: the first value sets the starting position, a change trips or turns it,
+// and the same old value in the next packets does not undo the trainee's click.
+void Wag9Fs::setSwitchFromSim(QWidget* panel, const char* name, int position)
 {
     const QString key = QString::fromLatin1(name);
-    if (m_breakersFromSim.contains(key) && m_breakersFromSim.value(key) == on)
+    if (m_switchesFromSim.contains(key) && m_switchesFromSim.value(key) == position)
     {
         return;
     }
 
-    m_breakersFromSim.insert(key, on);
-    setFrameOf(panel, name, on ? 1 : 0);
+    m_switchesFromSim.insert(key, position);
+    setFrameOf(panel, name, position);
 }

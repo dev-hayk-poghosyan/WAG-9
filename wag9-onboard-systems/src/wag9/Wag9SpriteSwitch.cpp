@@ -188,6 +188,15 @@ void Wag9SpriteSwitch::setPosition(int frame)
         return;
     }
 
+    // The lamp button takes the same position as position() gives: 1 = lit, 0 = dark.
+    if (m_actuation == SwitchActuation::Lamp)
+    {
+        m_on = frame != 0;
+        m_index = m_on ? 3 : 0;
+        applyFrame();
+        return;
+    }
+
     if (frame != m_index && frame >= 0 && frame < m_frames.size())
     {
         m_index = frame;
