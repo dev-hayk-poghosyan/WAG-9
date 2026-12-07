@@ -301,7 +301,7 @@ set(
     VehiclePayloadWeightChange
     VehicleProperties
     WagonSmokeState
-    Wag9FaultStation
+    WagWapFaultStation
     WeatherConditionPreset
     WeatherDefinition
     WeatherScheduleCommand

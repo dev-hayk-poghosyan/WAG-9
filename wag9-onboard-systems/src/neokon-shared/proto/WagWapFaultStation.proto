@@ -1,5 +1,5 @@
 syntax = "proto3";
-package proto.wag9.fs;
+package proto.wagwap.faultstation;
 
 enum Selector152 {
     SELECTOR_152_O = 0;
