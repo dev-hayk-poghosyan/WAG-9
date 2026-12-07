@@ -49,7 +49,7 @@ class Wag9Fs : public QFrame
         void closeFrame();
         void createServer();
         void reportStationState();
-        void handleIncomingPackageFromSim(const proto::wag9::fs::FaultStationIncomingMessage& msg);
+        void handleIncomingPackageFromSim(const proto::wagwap::faultstation::FaultStationIncomingMessage& msg);
         void setSwitchFromSim(QWidget* panel, const char* name, int position);
 
         Ui::Wag9Fs ui;

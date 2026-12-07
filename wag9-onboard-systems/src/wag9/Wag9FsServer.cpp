@@ -31,7 +31,7 @@ Wag9FsServer::Wag9FsServer(std::string const& serverBindPoint, QObject* parent)
 }
 
 bool
-Wag9FsServer::sendMessage(const proto::wag9::fs::FaultStationOutgoingMessage& msg)
+Wag9FsServer::sendMessage(const proto::wagwap::faultstation::FaultStationOutgoingMessage& msg)
 {
     if (m_routingId == 0)
     {
@@ -68,7 +68,7 @@ Wag9FsServer::sendMessage(const proto::wag9::fs::FaultStationOutgoingMessage& ms
 }
 
 bool
-Wag9FsServer::sendMessages(const std::vector<proto::wag9::fs::FaultStationOutgoingMessage>& messages)
+Wag9FsServer::sendMessages(const std::vector<proto::wagwap::faultstation::FaultStationOutgoingMessage>& messages)
 {
     if (m_routingId == 0)
     {
@@ -138,7 +138,7 @@ Wag9FsServer::processIncomingMessage(zmq::message_t const& zmqMsg, uint32_t rout
     if (wrapper.ParseFromArray(zmqMsg.data(), zmqMsg.size())
         && !wrapper.to_fault_station_bytes().empty())
     {
-        proto::wag9::fs::FaultStationIncomingMessage msg;
+        proto::wagwap::faultstation::FaultStationIncomingMessage msg;
         if (msg.ParseFromString(wrapper.to_fault_station_bytes()))
         {
             emit messageReceived(msg);

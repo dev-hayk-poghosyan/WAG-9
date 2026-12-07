@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ZmqBasicServer.h"
-#include "Wag9FaultStation.pb.h"
+#include "WagWapFaultStation.pb.h"
 #include "FaultStationMessages.pb.h"
 
 #include <QTimer>
@@ -18,13 +18,13 @@ public:
     /**
      * Returns true on success, false on any kind of failure.
      */
-    bool sendMessage(const proto::wag9::fs::FaultStationOutgoingMessage& msg);
+    bool sendMessage(const proto::wagwap::faultstation::FaultStationOutgoingMessage& msg);
 
     /**
      * Sends multiple messages as one atomic batch using ZMQ multipart.
      * Returns true on success, false on any kind of failure.
      */
-    bool sendMessages(const std::vector<proto::wag9::fs::FaultStationOutgoingMessage>& messages);
+    bool sendMessages(const std::vector<proto::wagwap::faultstation::FaultStationOutgoingMessage>& messages);
 
     std::string const& bindPoint() const { return m_bindPoint; }
     bool hasClient() const { return m_routingId != 0; }
@@ -32,7 +32,7 @@ public:
 signals:
     void connected();
     void disconnected();
-    void messageReceived(proto::wag9::fs::FaultStationIncomingMessage const& msg);
+    void messageReceived(proto::wagwap::faultstation::FaultStationIncomingMessage const& msg);
 
 private:
     static std::string const& serverName();

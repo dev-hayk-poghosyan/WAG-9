@@ -96,7 +96,7 @@ void setLampOf(QWidget* panel, const char* name, bool on, const QString& onPictu
     lamp->setPixmap(QPixmap(on ? onPicture : QStringLiteral(":/Wag9/fs/pneumo/e70/LED_Off.png")));
 }
 
-void fillPneumoCcb(proto::wag9::fs::PneumoCCB* ccb, QWidget* panel)
+void fillPneumoCcb(proto::wagwap::faultstation::PneumoCCB* ccb, QWidget* panel)
 {
     ccb->set_ec_coc(isOnFrame(panel, "ec_coc", 1));             // ↓ON, frame 2 vertical
     ccb->set_tc2_coc(isOnFrame(panel, "tc2_coc", 1));           // ↓ON
@@ -111,14 +111,14 @@ void fillPneumoCcb(proto::wag9::fs::PneumoCCB* ccb, QWidget* panel)
     ccb->set_pan1_coc(isOnFrame(panel, "pan1_coc", 0));         // ←ON
     ccb->set_pan2_coc(isOnFrame(panel, "pan2_coc", 0));         // ←ON
     ccb->set_pan_sel_sw(positionOf(panel, "pan_sel_sw"));
-    ccb->set_pass_goods(static_cast<proto::wag9::fs::TrainMode>(positionOf(panel, "pass_goods")));   // frame 1 GOODS, frame 2 PASS
+    ccb->set_pass_goods(static_cast<proto::wagwap::faultstation::TrainMode>(positionOf(panel, "pass_goods")));   // frame 1 GOODS, frame 2 PASS
     ccb->set_per_coc(isOnFrame(panel, "per_coc", 1));           // ↑ON
     ccb->set_dead_engine(isOnFrame(panel, "dead_engine", 1));   // frame 2 points to OPEN
-    ccb->set_gp(static_cast<proto::wag9::fs::TrainMode>(positionOf(panel, "gp")));                   // frame 1 G, frame 2 P
+    ccb->set_gp(static_cast<proto::wagwap::faultstation::TrainMode>(positionOf(panel, "gp")));                   // frame 1 G, frame 2 P
 }
 
 
-void fillPneumoE70(proto::wag9::fs::PneumoE70* e70, QWidget* panel)
+void fillPneumoE70(proto::wagwap::faultstation::PneumoE70* e70, QWidget* panel)
 {
     e70->set_pan_sel_sw(positionOf(panel, "pan_sel_sw"));
     e70->set_emergency_cock(isOnFrame(panel, "emergency_cock", 0));     // 74
@@ -134,16 +134,16 @@ void fillPneumoE70(proto::wag9::fs::PneumoE70* e70, QWidget* panel)
     e70->set_isolating_handle(isOnFrame(panel, "isolating_handle", 4));
 }
 
-void fillSb1(proto::wag9::fs::Sb1* sb1, QWidget* panel)
+void fillSb1(proto::wagwap::faultstation::Sb1* sb1, QWidget* panel)
 {
     sb1->set_sb1_failure_mode_operation(
-        static_cast<proto::wag9::fs::Selector152>(positionOf(panel, "sb1_failure_mode_operation")));
+        static_cast<proto::wagwap::faultstation::Selector152>(positionOf(panel, "sb1_failure_mode_operation")));
     sb1->set_sb1_bogie_cut_out(
-        static_cast<proto::wag9::fs::Selector154>(positionOf(panel, "sb1_bogie_cut_out")));
+        static_cast<proto::wagwap::faultstation::Selector154>(positionOf(panel, "sb1_bogie_cut_out")));
     sb1->set_sb1_configuration_switch(
-        static_cast<proto::wag9::fs::Selector160>(positionOf(panel, "sb1_configuration_switch")));
+        static_cast<proto::wagwap::faultstation::Selector160>(positionOf(panel, "sb1_configuration_switch")));
     sb1->set_sb1_vigilance_device_cut_off(
-        static_cast<proto::wag9::fs::Selector237>(positionOf(panel, "sb1_vigilance_device_cut_off")));
+        static_cast<proto::wagwap::faultstation::Selector237>(positionOf(panel, "sb1_vigilance_device_cut_off")));
     sb1->set_sb1_simulation(flagOf(panel, "sb1_simulation"));
     sb1->set_sb1_configuration_button(flagOf(panel, "sb1_configuration_button"));
     sb1->set_sb1_drivers_cab(flagOf(panel, "sb1_drivers_cab"));
@@ -162,7 +162,7 @@ void fillSb1(proto::wag9::fs::Sb1* sb1, QWidget* panel)
     sb1->set_sb1_ocr(pressesOf(panel, "sb1_ocr"));
 }
 
-void fillHb1(proto::wag9::fs::Hb1* hb1, QWidget* panel)
+void fillHb1(proto::wagwap::faultstation::Hb1* hb1, QWidget* panel)
 {
     hb1->set_hb1_transformer_oil_pump(flagOf(panel, "hb1_transformer_oil_pump"));
     hb1->set_hb1_converter_oil_pump(flagOf(panel, "hb1_converter_oil_pump"));
@@ -177,7 +177,7 @@ void fillHb1(proto::wag9::fs::Hb1* hb1, QWidget* panel)
     hb1->set_hb1_crew_fan(flagOf(panel, "hb1_crew_fan"));
 }
 
-void fillSb2(proto::wag9::fs::Sb2* sb2, QWidget* panel)
+void fillSb2(proto::wagwap::faultstation::Sb2* sb2, QWidget* panel)
 {
     sb2->set_sb2_auxiliary_compressor(flagOf(panel, "sb2_auxiliary_compressor"));
     sb2->set_sb2_drivers_cab(flagOf(panel, "sb2_drivers_cab"));
@@ -209,7 +209,7 @@ void fillSb2(proto::wag9::fs::Sb2* sb2, QWidget* panel)
     sb2->set_sb2_fire_detection_reset(pressesOf(panel, "sb2_fire_detection_reset"));
 }
 
-void fillHb2(proto::wag9::fs::Hb2* hb2, QWidget* panel)
+void fillHb2(proto::wagwap::faultstation::Hb2* hb2, QWidget* panel)
 {
     hb2->set_hb2_transformer_oil_pump(flagOf(panel, "hb2_transformer_oil_pump"));
     hb2->set_hb2_converter_oil_pump(flagOf(panel, "hb2_converter_oil_pump"));
@@ -266,14 +266,14 @@ QStringList statusFrames(const QString& folder, const QString& name, int count)
     return frames;
 }
 
-void showBlower(Wag9StatusSprite* blower, const QString& kind, proto::wag9::fs::BlowerState state)
+void showBlower(Wag9StatusSprite* blower, const QString& kind, proto::wagwap::faultstation::BlowerState state)
 {
     switch (state)
     {
-        case proto::wag9::fs::BLOWER_STATE_WORKING:
+        case proto::wagwap::faultstation::BLOWER_STATE_WORKING:
             blower->setFrames(statusFrames(QStringLiteral("blowers"), QStringLiteral("Working_") + kind, 3), 150);
             break;
-        case proto::wag9::fs::BLOWER_STATE_FAILURE:
+        case proto::wagwap::faultstation::BLOWER_STATE_FAILURE:
             blower->setFrames(statusFrames(QStringLiteral("blowers"), QStringLiteral("Failure_") + kind, 6), 100, true);
             break;
         default:
@@ -529,8 +529,8 @@ void Wag9Fs::createBlowersAndVcb()
 
     for (int i = 0; i < 2; ++i)
     {
-        showBlower(m_tractionMotorBlower[i], QStringLiteral("TMB"), proto::wag9::fs::BLOWER_STATE_POWER_OFF);
-        showBlower(m_machineRoomBlower[i], QStringLiteral("MRB"), proto::wag9::fs::BLOWER_STATE_POWER_OFF);
+        showBlower(m_tractionMotorBlower[i], QStringLiteral("TMB"), proto::wagwap::faultstation::BLOWER_STATE_POWER_OFF);
+        showBlower(m_machineRoomBlower[i], QStringLiteral("MRB"), proto::wagwap::faultstation::BLOWER_STATE_POWER_OFF);
     }
     setVcbFailure(false);
 }
@@ -628,7 +628,7 @@ void Wag9Fs::reportStationState()
         return;
     }
 
-    proto::wag9::fs::FaultStationOutgoingMessage msg;
+    proto::wagwap::faultstation::FaultStationOutgoingMessage msg;
     if (m_brakeSystem == BrakeSystem::E70)
     {
         fillPneumoE70(msg.mutable_pneumo_e70(), m_e70Panel);
@@ -646,7 +646,7 @@ void Wag9Fs::reportStationState()
     m_server->sendMessage(msg);
 }
 
-void Wag9Fs::handleIncomingPackageFromSim(const proto::wag9::fs::FaultStationIncomingMessage& msg)
+void Wag9Fs::handleIncomingPackageFromSim(const proto::wagwap::faultstation::FaultStationIncomingMessage& msg)
 {
     if (msg.has_ccb_manometer_pressure())
     {
